@@ -23,6 +23,12 @@
         {% endfor %}
 
       </select>
+      <select id="ratingFilter">
+  <option value="0">All Ratings</option>
+  <option value="4">4★ & above</option>
+  <option value="4.5">4.5★ & above</option>
+</select>
+
     </div>
   </div>
 
@@ -40,8 +46,10 @@
         <h3>{{ r.name }}</h3>
 
         <div class="meta">
-          <span class="pill">{{ r.cuisine }}</span>
-          <span class="rating">⭐ {{ r.rating }}</span>
+        {% for c in r.cuisine_list %}
+         <span class="pill">{{ c }}</span>
+        {% endfor %}
+        <span class="rating">⭐ {{ r.rating }}</span>
         </div>
 
         <div class="location-row">
@@ -151,29 +159,44 @@
 </script>
 
 <script>
-  /* FILTER */
   const searchInput = document.getElementById("searchInput");
   const cuisineFilter = document.getElementById("cuisineFilter");
+  const ratingFilter = document.getElementById("ratingFilter");
   const cards = document.querySelectorAll(".restaurant-card");
   const count = document.getElementById("restaurantCount");
 
   function filterRestaurants() {
     let visible = 0;
+
     const search = searchInput.value.toLowerCase();
-    const cuisine = cuisineFilter.value.toLowerCase();
+    const selectedCuisine = cuisineFilter.value.toLowerCase();
+    const minRating = parseFloat(ratingFilter.value);
 
     cards.forEach(card => {
       const name = card.querySelector("h3").innerText.toLowerCase();
-      const pill = card.querySelector(".pill").innerText.toLowerCase();
 
-      const matchSearch = name.includes(search);
-      const matchCuisine = !cuisine || pill === cuisine;
+      const pills = [...card.querySelectorAll(".pill")].map(
+        p => p.innerText.toLowerCase()
+      );
 
-      if (matchSearch && matchCuisine) {
+      const ratingText = card.querySelector(".rating").innerText;
+      const rating = parseFloat(ratingText.replace("⭐", "").trim());
+
+      const matchSearch =
+        name.includes(search) ||
+        pills.some(c => c.includes(search));
+
+      const matchCuisine =
+        !selectedCuisine || pills.includes(selectedCuisine);
+
+      const matchRating =
+        rating >= minRating;
+
+      if (matchSearch && matchCuisine && matchRating) {
         card.style.display = "";
         visible++;
       } else {
-        card.style.display = "none";
+        card.classList.add("hidden");
       }
     });
 
@@ -182,6 +205,16 @@
 
   searchInput.addEventListener("input", filterRestaurants);
   cuisineFilter.addEventListener("change", filterRestaurants);
+  ratingFilter.addEventListener("change", filterRestaurants);
 </script>
+
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    cuisineFilter.value = "";
+    ratingFilter.value = "0";
+    searchInput.value = "";
+  });
+</script>
+
 
 {% endblock %}

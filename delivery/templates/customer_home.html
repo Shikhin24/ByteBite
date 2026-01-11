@@ -52,9 +52,12 @@
         <h3>{{ r.name }}</h3>
 
         <div class="meta">
-          <span class="pill">{{ r.cuisine }}</span>
-          <span class="rating">⭐ {{ r.rating }}</span>
+        {% for c in r.cuisine_list %}
+         <span class="pill">{{ c }}</span>
+        {% endfor %}
+        <span class="rating">⭐ {{ r.rating }}</span>
         </div>
+
 
         <div class="location-row">
           {% if r.location_url %}
@@ -97,15 +100,14 @@
 
     restaurantCards.forEach(card => {
       const name = card.querySelector("h3").innerText.toLowerCase();
-      const cuisine = card.querySelector(".pill").innerText.toLowerCase();
+      const cuisine = [...card.querySelectorAll(".pill")].map(pill => pill.innerText.toLowerCase());
       const ratingText = card.querySelector(".rating").innerText;
-      const rating = parseFloat(ratingText.replace("⭐", "").trim());
+      const rating = parseFloat(ratingText.replace("⭐", "").trim()) || 0;
 
-      const matchesSearch =
-        name.includes(searchText) || cuisine.includes(searchText);
 
-      const matchesCuisine =
-        cuisineValue === "all" || cuisine.includes(cuisineValue);
+      const matchesSearch = name.includes(searchText) || cuisine.some(c => c.includes(searchText));
+
+      const matchesCuisine = cuisineValue === "all" || cuisine.includes(cuisineValue);
 
       const matchesRating =
         rating >= minRating;

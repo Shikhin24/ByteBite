@@ -1,6 +1,19 @@
 /* ===============================
    THEME VARIABLES
 ================================ */
+:root {
+  --btn-primary: linear-gradient(180deg, #ffd166, #ffb703);
+  --btn-primary-text: #111;
+
+  --btn-secondary: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+  --btn-secondary-text: #fff;
+}
+
+[data-theme="light"] {
+  --btn-secondary: linear-gradient(180deg, #ffffff, #e5e7eb);
+  --btn-secondary-text: #111;
+}
+
 :root,
 [data-theme="dark"] {
   --btn-bg: #ffffff;
@@ -203,6 +216,39 @@ button {
 .toast.hidden {
   display: none;
 }
+
+/* ===============================
+   🚫 DISABLE MOBILE TAP HIGHLIGHT
+   (GLOBAL – ALL BUTTONS / LINKS)
+================================ */
+
+/* Remove blue overlay on tap (Android) */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Remove focus outline & glow on tap */
+button,
+a,
+input,
+select,
+textarea {
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Extra safety for buttons */
+button:focus,
+button:active,
+a:focus,
+a:active {
+  outline: none;
+  box-shadow: none;
+}
+
 
 
 /* ===============================
@@ -436,8 +482,9 @@ textarea:focus {
 }
 
 /* ===============================
-   THEME BUTTON
+   THEME TOGGLE BUTTON
 ================================ */
+
 #themeToggle {
   position: fixed;
   right: 20px;
@@ -451,35 +498,43 @@ textarea:focus {
   align-items: center;
   justify-content: center;
 
-  background: linear-gradient(180deg, #151515, #0d0d0d);
-  color: #fff;
+  font-size: 18px;
 
-  border: 1px solid transparent;
-  box-shadow: 0 0 10px rgba(31, 31, 31, 0.35);
   cursor: pointer;
+  border: 1px solid transparent;
+
+  transition: 
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.15s ease;
 }
 
-[data-theme="light"] #themeToggle {
-  background: linear-gradient(180deg, #ffffff, #e8e8e8);
+/* 🌙 DARK THEME → LIGHT BUTTON */
+[data-theme="dark"] #themeToggle {
+  background: linear-gradient(180deg, #ffffff, #e6e6e6);
   color: #111;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
 }
 
+/* ☀️ LIGHT THEME → DARK BUTTON */
+[data-theme="light"] #themeToggle {
+  background: linear-gradient(180deg, #111, #000);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Spin animation */
 #themeToggle.spin {
   animation: spin 0.4s ease;
 }
 
 @keyframes spin {
-  0% {
-    transform: rotate(0) scale(1);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.15);
-  }
-  100% {
-    transform: rotate(360deg) scale(1);
-  }
+  0%   { transform: rotate(0) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
 }
+
 
 /* ===============================
    FORM MESSAGES
@@ -736,9 +791,7 @@ textarea:focus {
   color: var(--text);
 }
 
-.page-container .restaurant-card .location-row {
-  margin-bottom: 8px;
-}
+
 
 /* ===============================
    ADD RESTAURANT PAGE
@@ -830,38 +883,42 @@ input[type="number"] {
 }
 
 /* Buttons */
+/* ===== BUTTONS – MAKE THEM LOOK LIKE BUTTONS ===== */
 .btn {
-  text-decoration: none;
-  cursor: pointer;
-
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
+  padding: 8px 14px;
+  font-size: 13px;
   font-weight: 600;
+
+  border: 1px solid var(--border); /* 🔑 visible edge */
 
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.06),
-    rgba(255, 255, 255, 0.02)
+    rgba(255,255,255,0.12),
+    rgba(255,255,255,0.04)
   );
 
-  border: 1px solid var(--border);
   color: var(--text);
+  cursor: pointer;
 
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.35),    /* lift */
+    inset 0 1px 0 rgba(255,255,255,0.12);
 
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  text-decoration: none;
 }
 
 .btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 18px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.18);
 }
 
 .btn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  transform: translateY(0);        /* 🔑 press effect */
+  box-shadow:
+    inset 0 3px 6px rgba(0,0,0,0.35);
 }
 
 .btn.ghost {
@@ -879,14 +936,14 @@ input[type="number"] {
 
 .btn.danger {
   color: #ff4d4d;
-  border-color: rgba(255, 77, 77, 0.4);
-
+  border: 1px solid rgba(255,77,77,0.4);
   background: linear-gradient(
     180deg,
-    rgba(255, 77, 77, 0.12),
-    rgba(255, 77, 77, 0.04)
+    rgba(255,77,77,0.18),
+    rgba(255,77,77,0.06)
   );
 }
+
 
 .btn.danger:hover {
   background: linear-gradient(
@@ -1502,8 +1559,8 @@ body.modal-open #themeToggle {
 }
 
 .location-row {
-  margin-top: auto; /* pushes it to bottom */
-  min-height: 36px; /* 🔑 SAME SPACE FOR ALL */
+  margin-top: auto;
+  min-height: 28px;
   display: flex;
   align-items: center;
 }
@@ -1932,10 +1989,9 @@ body.modal-open #themeToggle {
   font-size: 10px;
 }
 
-/* 🔑 FORCE SAME SPACE FOR LOCATION ROW */
 .location-row {
-  min-height: 34px;          /* equal space for all cards */
-  margin-top: auto;          /* push to bottom */
+  min-height: 28px;     
+  margin-top: auto; 
 }
 
 /* Location button / placeholder */
@@ -2390,6 +2446,10 @@ body.modal-open #themeToggle {
   font-size: 1.2rem;
   opacity: 0.8;
   margin-bottom: 1.5rem;
+}
+
+.restaurant-card.hidden {
+  display: none !important;
 }
 
 

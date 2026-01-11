@@ -143,33 +143,27 @@ def admin_home(request):
 @never_cache
 @customer_required
 def customer_home(request):
+    request.session.pop("payment_done", None)
     restaurantList = Restaurant.objects.all()
-    username = request.session.get('username')
 
-    cuisines = (
-        Restaurant.objects
-        .values_list("cuisine", flat=True)
-        .distinct()
-        .order_by("cuisine")
-    )
-    
-    ratings = (
-        Restaurant.objects
-        .values_list("rating", flat=True)
-        .distinct()
-        .order_by("-rating")
+    for r in restaurantList:
+        r.cuisine_list = [c.strip() for c in r.cuisine.split(",")] if r.cuisine else []
+
+    cuisines = sorted({
+        c for r in restaurantList for c in r.cuisine_list
+    })
+
+    ratings = sorted(
+        Restaurant.objects.values_list("rating", flat=True).distinct(),
+        reverse=True
     )
 
-    return render(
-        request,
-        'customer_home.html',
-        {
-            'restaurantList': restaurantList,
-            'username': username,
-            'cuisines': cuisines,
-            'ratings': ratings,
-        }
-    )
+    return render(request, "customer_home.html", {
+        "restaurantList": restaurantList,
+        "username": request.session.get("username"),
+        "cuisines": cuisines,
+        "ratings": ratings,
+    })
 
 
 @never_cache
@@ -216,16 +210,17 @@ def add_restaurant(request):
 
 
 @never_cache
-@admin_required      
+@admin_required
 def show_restaurant(request):
     restaurantList = Restaurant.objects.all()
 
-    cuisines = (
-        Restaurant.objects
-        .values_list("cuisine", flat=True)
-        .distinct()
-        .order_by("cuisine")
-    )
+    all_cuisines = set()
+    for r in restaurantList:
+        r.cuisine_list = [c.strip() for c in r.cuisine.split(",")] if r.cuisine else []
+        for c in r.cuisine_list:
+            all_cuisines.add(c)
+
+    cuisines = sorted(all_cuisines)
 
     return render(
         request,
@@ -495,9 +490,6 @@ def remove_from_cart(request, item_id):
 def view_cart(request):
     if not settings.RAZORPAY_KEY_ID or not settings.RAZORPAY_KEY_SECRET:
         return JsonResponse({"error": "Payment disabled"}, status=503)
-
-    if request.session.get("payment_done"):
-        return redirect("customer_home")
 
     username = request.session['username']
     user = get_logged_in_user(request)

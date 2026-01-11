@@ -8,5 +8,3 @@ python manage.py migrate
 
 python manage.py createsuperuser --noinput || true
 
-# Seed restaurants & menu data
-python manage.py seed_data || true
