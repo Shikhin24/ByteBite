@@ -1020,6 +1020,12 @@ input[type="number"] {
   margin-bottom: var(--space-3);
 }
 
+.meta-left {
+  display: flex;
+  gap: 6px;          /* controls spacing BETWEEN tags */
+  flex-wrap: wrap;  /* safe for long cuisines */
+}
+
 .rating {
   font-weight: 600;
 }

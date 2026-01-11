@@ -52,12 +52,13 @@
         <h3>{{ r.name }}</h3>
 
         <div class="meta">
-        {% for c in r.cuisine_list %}
-         <span class="pill">{{ c }}</span>
-        {% endfor %}
-        <span class="rating">⭐ {{ r.rating }}</span>
+          <div class="meta-left">
+            {% for c in r.cuisine_list %}
+            <span class="pill">{{ c }}</span>
+            {% endfor %}
+          </div>
+          <span class="rating">⭐ {{ r.rating }}</span>
         </div>
-
 
         <div class="location-row">
           {% if r.location_url %}

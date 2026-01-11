@@ -46,9 +46,11 @@
         <h3>{{ r.name }}</h3>
 
         <div class="meta">
+        <div class="meta-left">
         {% for c in r.cuisine_list %}
-         <span class="pill">{{ c }}</span>
+        <span class="pill">{{ c }}</span>
         {% endfor %}
+        </div>
         <span class="rating">⭐ {{ r.rating }}</span>
         </div>
 
@@ -193,10 +195,10 @@
         rating >= minRating;
 
       if (matchSearch && matchCuisine && matchRating) {
-        card.style.display = "";
+        card.classList.remove("hidden");
         visible++;
       } else {
-        card.classList.add("hidden");
+      card.classList.add("hidden");
       }
     });
 

@@ -33,7 +33,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://bytebiteapp.onrender.com",
 ]
 
-DEBUG = False
+DEBUG = os.getenv("DEBUG", "False") == "True"
 
 
 # Application definition
