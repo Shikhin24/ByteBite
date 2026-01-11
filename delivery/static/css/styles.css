@@ -359,8 +359,11 @@ a:active {
 
 .auth-form.active {
   display: block;
+  opacity: 1;          
+  transform: translateY(0); 
   animation: formFade 0.2s ease forwards;
 }
+
 
 @keyframes formFade {
   from {
@@ -959,7 +962,7 @@ input[type="number"] {
 .restaurant-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-5);
   overflow: visible;
   align-items: start;
@@ -1478,15 +1481,6 @@ body.modal-open #themeToggle {
   margin-left: 6px;
   font-size: var(--text-sm);
   color: var(--text-muted);
-}
-
-/* ===============================
-   RESTAURANT GRID (CUSTOMER)
-================================ */
-.restaurant-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-5);
 }
 
 /* ===============================
