@@ -28,11 +28,11 @@ class Restaurant(models.Model):
     
 class Item(models.Model):
     restaurant =  models.ForeignKey(Restaurant, on_delete= models.CASCADE, related_name="items")
-    name = models.CharField(max_length=20)
+    name = models.CharField(max_length=50)
     description = models.CharField(max_length=200)
     price = models.FloatField()
     nonVeg = models.BooleanField(default=False)
-    picture = models.URLField()
+    picture = models.URLField(max_length=500)
     
     def __str__(self):
         return self.name

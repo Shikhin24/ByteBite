@@ -2495,6 +2495,13 @@ a {
   display: none !important;
 }
 
+input[type="checkbox"] {
+  appearance: checkbox !important;
+  -webkit-appearance: checkbox !important;
+  user-select: auto !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
 
 
 
