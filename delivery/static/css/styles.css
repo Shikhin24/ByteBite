@@ -1905,6 +1905,12 @@ body.modal-open #themeToggle {
     font-size: 13px;
   }
 
+  html,
+  body {
+  overscroll-behavior: auto;
+  }
+
+
   h1 { font-size: 18px !important; }
   h2 { font-size: 16px !important; }
   h3, h4 { font-size: 14px !important; }
