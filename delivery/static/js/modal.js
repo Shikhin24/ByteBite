@@ -2,9 +2,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const modals = document.querySelectorAll(".modal-overlay");
 
   function closeAllModals() {
-    modals.forEach(modal => modal.classList.remove("active"));
-    document.body.classList.remove("modal-open");
-  }
+  modals.forEach(modal => {
+    modal.classList.remove("active");
+
+    const form = modal.querySelector("form");
+    if (form) form.reset();
+  });
+
+  document.body.classList.remove("modal-open");
+}
+
 
   // 🔹 Close on backdrop click
   modals.forEach(modal => {

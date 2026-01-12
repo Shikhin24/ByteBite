@@ -178,11 +178,18 @@
   searchInput.addEventListener("input", applyFilter);
   filterSelect.addEventListener("change", applyFilter);
 
-  {% if menu_error or menu_success %}
-  window.addEventListener("DOMContentLoaded", () => {
-    openModal("menuModal");
-  });
-  {% endif %}
+{% if menu_error %}
+window.addEventListener("DOMContentLoaded", () => {
+  openModal("menuModal");
+});
+{% endif %}
+
+{% if menu_success %}
+window.addEventListener("DOMContentLoaded", () => {
+  openAddMenu();
+});
+{% endif %}
+
 </script>
 
 {% endblock %}
