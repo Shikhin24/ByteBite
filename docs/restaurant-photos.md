@@ -1,0 +1,38 @@
+# Restaurant cover sources
+
+These links document the additional demo covers. Some show a different branch of the same chain. The neighbourhood link on each card searches Google Maps for the listed location. Uploaded photos and direct links supplied by the manager take priority.
+
+- [Domino's Pizza](https://www.joonsquare.com/restaurant/domino-s-pizza-bengaluru-urban-15)
+- [Pizza Hut](https://www.swiggy.com/restaurants/66108/dineout)
+- [La Pino'z Pizza](https://www.zomato.com/bangalore/la-pinoz-pizza-1-kadubeesanahalli-bangalore/reviews)
+- [Onesta](https://www.swiggy.com/restaurants/onesta-12-4th-phase-jp-nagar-336823/dineout)
+- [Little Italy](https://www.zomato.com/bangalore/little-italy-indiranagar-bangalore/photos)
+- [Leon Grill](https://www.sheknowsgrub.com/leon-grill/)
+- [California Burrito](https://www.zomato.com/bangalore/california-burrito-indiranagar)
+- [KFC](https://www.zomato.com/bangalore/kfc-jayanagar)
+- [Empire Restaurant](https://www.zomato.com/bangalore/empire-restaurant-since-1966-church-street-bangalore/reviews)
+- [Meghana Foods](https://www.zomato.com/bangalore/meghana-foods-residency-road)
+- [Nandhana Palace](https://www.swiggy.com/restaurants/nandhana-palace-marathahalli-mahadevpura-18976/dineout)
+- [Chicken County](https://www.zomato.com/bangalore/chicken-county-1-majestic-bangalore)
+- [MTR](https://www.newindianexpress.com/cities/bengaluru/2024/Jan/18/a-century-of-taste-and-tales)
+- [Nagarjuna](https://www.zomato.com/bangalore/nagarjuna-since-1984-residency-road-bangalore)
+- [Taaza Thindi](https://www.tripadvisor.in/Restaurant_Review-g297628-d7243749-Reviews-Taaza_Thindi-Bengaluru_Bangalore_District_Karnataka.html)
+- [Adiga's](https://m.economictimes.com/industry/services/hotels-/-restaurants/private-equity-fund-nsr-likely-to-buy-out-adigas-restaurant-chain/articleshow/54203444.cms)
+- [Veena Stores](https://www.tripadvisor.in/Restaurant_Review-g297628-d850372-Reviews-Veena_Store-Bengaluru_Bangalore_District_Karnataka.html)
+- [Mainland China](https://www.mouthshut.com/product-reviews/mainland-china-whitefield-bangalore-reviews-925685881)
+- [Beijing Bites](https://www.swiggy.com/restaurants/beijing-bites-electronic-city-bangalore-12238/dineout)
+- [Chung Wah](https://www.zomato.com/bangalore/chung-wah-frazer-town)
+- [Mamagoto](https://www.architecturaldigest.in/galleries/art-graffiti-takes-interiors-eateries-bengaluru/)
+- [Wow! China](https://www.swiggy.com/city/bangalore/wow-china-church-street-rest264240)
+- [Barbeque Nation](https://www.eazydiner.com/bengaluru/barbeque-nation-indiranagar-334443/about)
+- [Absolute Barbeques](https://www.venuelook.com/Bangalore/Absolute-Barbecue-in-Marathahalli)
+- [Smoke House Deli](https://www.zomato.com/SmokeHouseDeli-LavelleRoad/reviews)
+- [The Black Pearl](https://blackpearlmarathahalli.com/)
+- [Punjabi Rasoi](https://www.mouthshut.com/product-reviews/The-Punjabi-Rasoi-Whitefield-Bangalore-reviews-925995610)
+- [EatFit](https://www.zomato.com/bangalore/eatfit-hsr-bangalore)
+- [FreshMenu](https://www.zomato.com/bangalore/freshmenu-banashankari/photos)
+- [Biryani Zone](https://www.tripadvisor.co.uk/Restaurant_Review-g297628-d7932561-Reviews-Biriyani_Zone-Bengaluru_Bangalore_District_Karnataka.html)
+- [Paradise Biryani](https://www.paradisefoodcourt.in/electronic-city-gallery.html)
+- [Hyderabadi Biryani House](https://www.zomato.com/bangalore/hyderabadi-biryani-house-1-basavanagudi-bangalore/menu)
+
+Sukh Sagar, SLV and Udupi Upahar use illustrative local food photos. External photos are linked from third-party hosts and may change or expire. Confirm usage rights before public release.

@@ -6,6 +6,7 @@ from django.test import TestCase
 
 from .management.commands.curate_menu import OLD_COVER, OLD_PHOTO
 from .models import Item, Restaurant
+from .templatetags.food import photo
 
 
 class DemoMenuTests(TestCase):
@@ -37,6 +38,8 @@ class DemoMenuTests(TestCase):
         self.assertIn("40 restaurants and 160 dishes", self.run_command("seed_data"))
         self.assertIn("Added 0 restaurants", self.run_command("seed_data"))
         self.assertIn("Upgraded 0 menus", self.run_command("curate_menu"))
+        self.assertEqual(len({photo(r) for r in Restaurant.objects.all()}), 40)
+        self.assertNotContains(self.client.get("/"), "Brand photo")
         for r in Restaurant.objects.prefetch_related("items"):
             self.assertEqual(len({i.name for i in r.items.all()}), 4)
             self.assertTrue(finders.find(r.picture))

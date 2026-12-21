@@ -18,7 +18,7 @@
 <div class="sorting"><button class="chip" id="pick">Surprise me</button><button class="chip" id="saved" aria-pressed="false">{% include 'icon.html' with i='heart' %} Saved</button><button class="chip" id="rating" aria-pressed="false">4.3+ rating</button>
 <label class="chip">{% include 'icon.html' with i='filter' %}<select id="sort" aria-label="Sort restaurants"><option value="default">Top rated</option><option value="name">Name A–Z</option></select></label></div></div>
 <div class="results" hidden><span id="resultcount" role="status"></span><button class="plain reset">Clear filters</button></div>
-<p class="catalog-note muted">Food photos illustrate the cuisine. Brand photos may show a different branch.</p>
+<p class="catalog-note muted">Photos may show another branch or a sample dish.</p>
 <div class="places">
 {% for r in restaurants %}<article class="eatery" data-name="{{ r.name }}" data-area="{{ r.area }}" data-group="{{ r.group }}" data-rating="{{ r.rating }}" data-search="{{ r.name }} {{ r.cuisine }} {{ r.group }} {{ r.area }}">
 {% include 'venue.html' with venue=r style='shot' %}
