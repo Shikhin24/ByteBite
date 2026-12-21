@@ -5,8 +5,17 @@
 <section><p class="eyebrow">ByteBite / Bengaluru</p>
 <h1>{% if editing %}Your profile{% elif register %}Create account{% else %}Welcome back{% endif %}</h1>
 <p class="muted">{% if editing %}{{ account.email }}{% elif register %}Use a sample email and a unique password of 8+ characters.{% else %}Sign in to check out and see your orders.{% endif %}</p>
-<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ after }}">{{ form.non_field_errors }}
-{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+{% if demo_roles and not register %}
+<form class="try-demo" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ after }}">
+  <strong>Try the preview</strong>
+  <div><button class="btn" name="demo" value="customer">{% include 'icon.html' with i='user' %}Customer</button>
+  <button class="btn secondary" name="demo" value="admin">{% include 'icon.html' with i='bag' %}Admin</button></div>
+  <small class="muted">No password needed. This preview resets on restart. Live accounts stay separate.</small>
+</form>
+<div class="divider">or sign in with a preview account</div>
+{% endif %}
+<form method="post" class="credentials">{% csrf_token %}<input type="hidden" name="next" value="{{ after }}">{{ form.non_field_errors }}
+{% for field in form %}<div>{{ field.label_tag }}{% if field.name == 'password' %}<div class="password-box">{{ field }}<button type="button" class="plain" id="reveal" aria-pressed="false">Show</button></div>{% else %}{{ field }}{% endif %}{{ field.errors }}</div>{% endfor %}
 <button class="btn">{% if editing %}Save changes{% elif register %}Create account{% else %}Sign in{% endif %}</button>
 </form>
 {% if editing %}<a href="{% url 'orders' %}">Order history →</a>

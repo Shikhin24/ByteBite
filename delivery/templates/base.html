@@ -15,7 +15,7 @@
 <body data-fallback="{% static 'food/healthy.webp' %}" {% if preview %}data-server="{{ preview }}"{% endif %}>
 <a href="#main" class="skip">Skip to content</a>
 <header class="mast"><div class="wrap navrow">
-<a class="brand" href="/"><img width="36" height="36" src="{% static 'mark.svg' %}" alt="">ByteBite</a>
+<a class="brand" href="/"><img width="43" height="43" src="{% static 'mark.svg' %}" alt=""><span>Byte<span class="bite">Bite</span></span></a>
 {% if areas %}
 <label class="place">{% include 'icon.html' with i='pin' %}<select id="area" aria-label="Neighbourhood"><option value="">Bengaluru</option>{% for a in areas %}<option>{{ a }}</option>{% endfor %}</select>{% include 'icon.html' with i='down' %}</label>
 {% endif %}
@@ -25,7 +25,7 @@
 {% if account %}
 <details class="usernav"><summary aria-label="Account menu">{% include 'icon.html' with i='user' %}<span>{{ account.username|truncatechars:13 }}</span></summary><div>
 <a href="{% url 'profile' %}">Profile</a><a href="{% url 'orders' %}">My orders</a>
-{% if account.is_manager %}<a href="{% url 'admin_home' %}">Manage restaurants</a>{% endif %}
+{% if account.is_manager %}<a href="{% url 'admin_home' %}">Admin dashboard</a>{% endif %}
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sign out</button></form></div></details>
 {% else %}<a class="login" href="{{ preview }}{% url 'signin' %}">{% include 'icon.html' with i='user' %}Sign in</a>{% endif %}
 <a class="baglink" href="{{ preview }}{% url 'view_cart' %}" aria-label="View cart">{% include 'icon.html' with i='bag' %}<span>Cart</span><b id="cart-count">{{ cart_count|default:0 }}</b></a>
@@ -36,5 +36,6 @@
 </main>
 <footer class="wrap sitefoot"><strong>ByteBite</strong><span>Bengaluru · Demo only, no real deliveries</span><button class="plain theme" type="button">Switch theme</button></footer>
 <div id="toast" role="status" hidden></div>
+{% if maps_browser_key and not preview %}<script defer src="{% static 'js/places.js' %}" data-key="{{ maps_browser_key }}"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body></html>

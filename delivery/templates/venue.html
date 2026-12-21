@@ -1,0 +1,6 @@
+{% load food %}
+{% place_id venue as pid %}
+<div class="venue-photo {{ style }}" {% if maps_browser_key and pid %}data-place="{{ pid }}"{% endif %}>
+  <img src="{% photo venue %}" alt="" {% if style == 'shot' %}width="640" height="460" loading="lazy" decoding="async"{% endif %}>
+  <div class="photo-credit" hidden></div>
+</div>

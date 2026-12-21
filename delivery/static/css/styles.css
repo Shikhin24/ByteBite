@@ -199,7 +199,8 @@ button:disabled,
   font-weight: 900;
 }
 .brand img {
-  transform: rotate(-7deg);
+  transform: rotate(-6deg);
+  transition: transform 0.25s;
 }
 .place {
   gap: 6px;
@@ -472,7 +473,7 @@ button:disabled,
 .eatery {
   position: relative;
 }
-.eatery a {
+.eatery .venue-link {
   display: block;
 }
 .shot {
@@ -623,7 +624,7 @@ button:disabled,
   gap: 5%;
   overflow-wrap: anywhere;
 }
-.restaurant-head img {
+.restaurant-head .venue-banner {
   width: 40%;
   height: 230px;
   object-fit: cover;
@@ -770,7 +771,7 @@ button:disabled,
   .dishes {
     grid-template-columns: 1fr;
   }
-  .restaurant-head img {
+  .restaurant-head .venue-banner {
     height: 195px;
   }
   .auth {
@@ -912,7 +913,7 @@ button:disabled,
   .restaurant-head {
     display: block;
   }
-  .restaurant-head img {
+  .restaurant-head .venue-banner {
     width: 100%;
     margin-bottom: 18px;
     height: 165px;
@@ -963,5 +964,241 @@ button:disabled,
   * {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+.brand .bite {
+  color: #e64a12;
+}
+[data-theme="dark"] .brand .bite {
+  color: #ff8857;
+}
+.brand:hover img {
+  transform: rotate(7deg) translateY(-2px);
+}
+.auth .try-demo {
+  padding: 16px;
+  gap: 10px;
+  background: var(--wash);
+  border-radius: 18px;
+}
+.try-demo div {
+  display: flex;
+  gap: 8px;
+}
+.try-demo button {
+  flex: 1;
+  padding: 10px;
+  gap: 6px;
+}
+.try-demo small {
+  line-height: 1.45;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.divider:after,
+.divider:before {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.password-box {
+  position: relative;
+}
+.auth .password-box input {
+  padding-right: 72px;
+}
+.password-box button {
+  position: absolute;
+  right: 14px;
+  top: 9px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--red);
+  font-weight: 700;
+}
+.venue-link:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.map-link {
+  position: relative;
+  display: inline-block;
+  padding: 5px 0;
+  margin: -5px 0;
+}
+.map-link:hover,
+.map-link:focus-visible {
+  text-decoration: underline;
+  color: var(--red);
+}
+.venue-photo {
+  position: relative;
+}
+.venue-banner {
+  overflow: hidden;
+  flex: none;
+}
+.venue-banner img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.photo-credit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: #15100fdb;
+  color: white;
+  font:
+    500 12px/1.4 Arial,
+    sans-serif;
+  padding: 5px 12px;
+  overflow-wrap: anywhere;
+}
+.photo-credit a,
+.restaurant-head .photo-credit a {
+  display: inline;
+  color: white;
+  text-decoration: underline;
+  font-weight: 400;
+}
+#pick {
+  background: var(--wash);
+  border-color: transparent;
+}
+#pick:disabled {
+  cursor: default;
+}
+#pick-dialog {
+  padding: 0;
+  border: 0;
+  width: min(420px, 92vw);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+}
+#pick-dialog::backdrop {
+  background: #20170f99;
+  backdrop-filter: blur(5px);
+}
+.picked-photo .shot {
+  border-radius: 0;
+}
+.dismiss {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 2;
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 26px;
+  height: 42px;
+  width: 42px;
+}
+.picked-info {
+  padding: 24px;
+}
+.picked-info h2 {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.picked-info > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+#again {
+  font-weight: 700;
+}
+@media (max-width: 620px) {
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .catalog .sorting {
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 0;
+    gap: 4px;
+  }
+  .catalog .chip {
+    white-space: nowrap;
+    flex: auto;
+    padding-inline: 6px;
+  }
+  .catalog label.chip {
+    position: relative;
+    flex: none;
+    width: 44px;
+  }
+  .catalog label.chip select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+  .catalog label.chip:focus-within {
+    outline: 2px solid var(--red);
+  }
+  .catalog label.chip:has(option[value="name"]:checked) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .auth:has(.try-demo) > img {
+    display: none;
+  }
+  .auth .try-demo {
+    margin-block: 16px;
+  }
+  .auth .credentials {
+    margin-block: 16px;
+    gap: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .catalog .chip {
+    font-size: 12px;
+  }
+  .catalog #saved svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .save[aria-pressed="true"] svg {
+    animation: pop 0.3s ease-out;
+  }
+  #pick-dialog[open],
+  .eatery:not([hidden]),
+  .picked-photo img {
+    animation: arrive 0.24s ease-out;
+  }
+  .feature {
+    touch-action: pan-y pinch-zoom;
+  }
+  .chip:hover {
+    border-color: var(--red);
+  }
+  @keyframes pop {
+    50% {
+      transform: scale(1.26);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.1;
+      transform: translateY(6px);
+    }
   }
 }

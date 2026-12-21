@@ -1,6 +1,7 @@
 from functools import wraps
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import IntegrityError, transaction
@@ -102,7 +103,6 @@ class Profile(forms.ModelForm):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def login_page(request, register=False):
-    from .orders import merge_guest
 
     after = request.POST.get("next") or request.GET.get("next", "")
     if not after.startswith("/") or not url_has_allowed_host_and_scheme(
@@ -112,6 +112,11 @@ def login_page(request, register=False):
     form = (Registration if register else Credentials)(
         request.POST if request.method == "POST" else None
     )
+    preview = getattr(settings, "PREVIEW_USERS", {})
+    demo_id = preview.get(request.POST.get("demo")) if not register else None
+    if demo_id:
+        user = User.objects.get(pk=demo_id)
+        return start_session(request, user, "" if user.is_manager else after)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         email = data["email"]
@@ -135,21 +140,32 @@ def login_page(request, register=False):
                 user = None
                 form.add_error(None, "Check your email and password and try again.")
         if user:
-            request.session.cycle_key()
-            request.session.pop("is_admin", None)
-            request.session.pop("username", None)
-            request.session["customer_id"] = user.pk
-            if not merge_guest(request, user):
-                messages.warning(
-                    request,
-                    "Your saved cart is from a different restaurant. We kept it unchanged.",
-                )
-            return redirect(
-                after or ("admin_home" if user.is_manager else "customer_home")
-            )
+            return start_session(request, user, after)
     return render(
-        request, "account.html", {"form": form, "register": register, "after": after}
+        request,
+        "account.html",
+        {
+            "form": form,
+            "register": register,
+            "after": after,
+            "demo_roles": bool(preview),
+        },
     )
+
+
+def start_session(request, user, after):
+    from .orders import merge_guest
+
+    request.session.cycle_key()
+    request.session.pop("is_admin", None)
+    request.session.pop("username", None)
+    request.session["customer_id"] = user.pk
+    if not merge_guest(request, user):
+        messages.warning(
+            request,
+            "Your saved cart is from a different restaurant. We kept it unchanged.",
+        )
+    return redirect(after or ("admin_home" if user.is_manager else "customer_home"))
 
 
 @require_POST

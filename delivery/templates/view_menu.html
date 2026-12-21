@@ -2,10 +2,10 @@
 {% block title %}{{ restaurant.name }} · ByteBite{% endblock %}
 {% block content %}<div class="wrap menuview">
 <a class="return" href="{% url 'index' %}#restaurants">← Restaurants</a>
-<section class="restaurant-head"><img src="{% photo restaurant %}" alt=""><div>
+<section class="restaurant-head">{% include 'venue.html' with venue=restaurant style='venue-banner' %}<div>
 <p class="eyebrow">{{ restaurant.area }} · Bengaluru</p><h1>{{ restaurant.name }}</h1>
 <p>{{ restaurant.cuisine }} · ★ {{ restaurant.rating|floatformat:1 }}</p>
-{% if restaurant.location_url|slice:":8" == "https://" %}<a href="{{ restaurant.location_url }}" rel="noopener noreferrer" target="_blank">View on map ↗</a>{% endif %}</div></section>
+<a href="{% map_url restaurant %}" rel="noopener noreferrer" target="_blank">View on Google Maps ↗</a></div></section>
 <div class="sectionbar"><h2>Menu</h2><div class="sorting"><label class="find">{% include 'icon.html' with i='search' %}<input type="search" id="dish-search" placeholder="Search this menu" aria-label="Search menu"></label><select class="chip" id="diet" aria-label="Diet"><option value="">All dishes</option><option value="veg">Veg</option><option value="meat">Non-veg</option></select></div></div>
 <div class="dishes">{% for item in items %}
 <article class="dish" data-diet="{{ item.nonVeg|yesno:'meat,veg' }}" data-name="{{ item.name|lower }} {{ item.description|lower }}">

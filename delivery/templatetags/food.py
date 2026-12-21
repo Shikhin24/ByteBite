@@ -1,3 +1,6 @@
+import re
+from urllib.parse import parse_qs, urlencode, urlsplit
+
 from django import template
 from django.templatetags.static import static
 
@@ -74,3 +77,36 @@ def photo(obj):
         }
         return static("food/" + alternative[group] + ".webp")
     return food_image(group)
+
+
+@register.simple_tag
+def place_id(restaurant):
+    """Use only explicit manager-supplied branch IDs, never the first name match."""
+    url = urlsplit(restaurant.location_url or "")
+    if url.hostname not in {"google.com", "maps.google.com", "www.google.com"}:
+        return ""
+    value = parse_qs(url.query).get("query_place_id", [""])[0]
+    return value if re.fullmatch(r"[A-Za-z0-9_-]{8,255}", value) else ""
+
+
+@register.simple_tag
+def map_url(restaurant):
+    link = (restaurant.location_url or "").strip()
+    parts = urlsplit(link)
+    if (
+        parts.scheme == "https"
+        and parts.hostname
+        in {
+            "google.com",
+            "maps.google.com",
+            "www.google.com",
+            "maps.app.goo.gl",
+            "goo.gl",
+        }
+        and (parts.query or parts.path.rstrip("/") not in ("", "/maps"))
+    ):
+        return link
+    query = urlencode(
+        {"api": 1, "query": f"{restaurant.name}, {restaurant.area}, Bengaluru"}
+    )
+    return f"https://www.google.com/maps/search/?{query}"

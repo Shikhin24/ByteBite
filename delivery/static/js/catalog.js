@@ -8,6 +8,7 @@
     area = one("#area"),
     saved = one("#saved"),
     rating = one("#rating");
+  if (!area) return;
   let cuisine = "",
     favourites = new Set();
   try {
@@ -40,6 +41,7 @@
       (count === 1 ? " restaurant" : " restaurants") +
       (cuisine ? " · " + cuisine : "");
     one(".empty").hidden = count > 0;
+    one("#pick").disabled = !count;
     all(".cuisine").forEach((b) => toggle(b, b.dataset.cat === cuisine));
   }
   function clear() {
@@ -56,6 +58,11 @@
       if (pressed(heart)) favourites.delete(key);
       else favourites.add(key);
       toggle(heart, favourites.has(key));
+      toast(
+        favourites.has(key)
+          ? "Restaurant saved"
+          : "Removed from saved restaurants",
+      );
       try {
         localStorage.bytebiteSaved = JSON.stringify([...favourites]);
       } catch {
@@ -90,6 +97,35 @@
         one("#restaurants").scrollIntoView({ block: "start" });
       }),
   );
+  const dialog = one("#pick-dialog");
+  let lastPick;
+  function suggest() {
+    const shown = cards.filter((card) => !card.hidden);
+    const options = shown.filter(
+      (card) => card !== lastPick || shown.length === 1,
+    );
+    const card = options[Math.floor(Math.random() * options.length)];
+    if (!card) return;
+    lastPick = card;
+    const photo = card.querySelector(".shot").cloneNode(true);
+    photo.querySelector("img").loading = "eager";
+    one(".picked-photo").replaceChildren(photo);
+    one("#picked-name").textContent = card.dataset.name;
+    one("#picked-details").textContent =
+      card.dataset.area +
+      " · " +
+      card.dataset.group +
+      " · ★ " +
+      card.dataset.rating;
+    one(".picked-info a").href = card.querySelector(".venue-link").href;
+    one("#again").hidden = shown.length < 2;
+    if (!dialog.open) dialog.showModal();
+  }
+  one("#pick").onclick = one("#again").onclick = suggest;
+  one(".dismiss").onclick = () => dialog.close();
+  dialog.onclick = (e) => {
+    if (e.target === dialog) dialog.close();
+  };
   const strip = one(".strip");
   all("[data-shift]").forEach(
     (b) =>
@@ -127,6 +163,34 @@
           one("#explore span").textContent,
         ] = copy[group];
       }),
+  );
+  const hero = one(".feature");
+  let start;
+  hero.addEventListener(
+    "touchstart",
+    (e) => {
+      start = e.touches[0];
+    },
+    { passive: true },
+  );
+  hero.addEventListener(
+    "touchend",
+    (e) => {
+      if (!start || slides.length < 2) return;
+      const end = e.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      if (
+        Math.abs(dx) > 55 &&
+        Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.5
+      ) {
+        slides[
+          (slides.findIndex(pressed) + (dx < 0 ? 1 : -1) + slides.length) %
+            slides.length
+        ].click();
+      }
+      start = null;
+    },
+    { passive: true },
   );
   if (!slides.some(pressed)) {
     if (slides.length) slides[0].click();

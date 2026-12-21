@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -48,12 +49,12 @@ def catalog():
             "Italian",
             "Healthy",
             "Mexican",
-
         )
         if g in groups
     ]
     return {
         "restaurants": restaurants,
+        "maps_browser_key": settings.MAPS_BROWSER_KEY,
         "choices": choices,
         "areas": sorted({r.area for r in restaurants}),
     }
@@ -72,6 +73,7 @@ def view_menu(request, restaurant_id):
         "view_menu.html",
         {
             "restaurant": restaurant,
+            "maps_browser_key": settings.MAPS_BROWSER_KEY,
             "items": items,
             "cart_count": sum(counts.values()),
         },

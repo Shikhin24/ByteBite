@@ -51,6 +51,7 @@ class PhotoForm(forms.ModelForm):
 class RestaurantForm(PhotoForm):
     location_url = forms.URLField(
         label="Map link (optional)",
+        help_text="For branch photos, use a Google Maps search URL with the verified query_place_id for this location.",
         required=False,
         max_length=500,
         validators=[web_url],

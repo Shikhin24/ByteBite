@@ -17,7 +17,19 @@ python demo.py
 
 Open [the local demo](http://127.0.0.1:8018/). It starts with 40 restaurants and 160 sample dishes, using SQLite in memory. Stopping the server discards the demo database. Use a sample email, a fresh password and a fictional address. The default simulator works without Razorpay keys.
 
+For quick access, open [Sign in](http://127.0.0.1:8018/signin) and choose **Customer** or **Admin**. These two accounts are shared by sessions in this single temporary process. Never enter personal details. The buttons use an in-memory mapping only created by the local demo launcher. They are absent from normal Django starts, static builds and the Render deployment. Sign out from the account menu to switch roles. Register a preview account to test email sign-in.
+
 Try a search for pizza, save a restaurant, add two dishes, and sign up from the cart. The session keeps compatible guest items. Select simulated payment and open the receipt. Favourites stay in the browser on the current origin.
+
+## Restaurant photos
+
+Every restaurant has a Google Maps link using its saved location or its name and neighbourhood. The sample catalog uses illustrative food images. Use **Surprise me** to choose among currently filtered restaurants, or swipe the featured banner.
+
+Optional [Google Maps JavaScript Place Photos](https://developers.google.com/maps/documentation/javascript/place-photos) require a configured Google project and a confirmed branch for each photo. Before enabling, review Google’s [attribution requirements](https://developers.google.com/maps/documentation/places/web-service/policies), terms, privacy and billing requirements. Apply quotas and restrict the browser key to the permitted website origins and required Maps JavaScript and Places APIs. Never put server credentials in this setting.
+
+1. Set GOOGLE_MAPS_BROWSER_KEY in the web service environment. This key is visible to browsers by design. Restart the application.
+2. Use the [Place ID finder](https://developers.google.com/maps/documentation/places/web-service/place-id) to verify the exact branch, then edit that restaurant in the manager dashboard. Enter a Maps link such as `https://www.google.com/maps/search/?api=1&query=Restaurant+Area+Bengaluru&query_place_id=VERIFIED_ID` with the real verified ID.
+3. Check both the card and the menu. Visible venues load their first available Google photo and returned author credits. Google chooses photo order and the first image may show food or interiors. No Google photo identifiers or files are saved. Missing coverage or unavailable requests leave the original image in place. The separate static storefront always uses the sample catalog.
 
 ## Application structure
 

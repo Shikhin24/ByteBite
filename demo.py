@@ -32,6 +32,25 @@ def prepare():
     call_command("seed_data")
 
 
+def create_preview_accounts():
+    """Only available in the in-memory loopback server. Never run during static builds."""
+    from django.conf import settings
+    from django.contrib.auth.hashers import make_password
+    from delivery.models import User
+
+    if settings.DATABASES["default"]["NAME"] != ":memory:":
+        raise RuntimeError("Demo roles require an isolated database.")
+    settings.PREVIEW_USERS = {
+        role: User.objects.create(
+            username=role.title(),
+            email=f"{role}@demo.invalid",
+            password=make_password(None),
+            is_manager=role == "admin",
+        ).pk
+        for role in ("customer", "admin")
+    }
+
+
 def build_preview():
     from django.core.management import call_command
     from django.template.loader import render_to_string
@@ -53,6 +72,7 @@ if __name__ == "__main__":
     if "--static" in sys.argv:
         build_preview()
     else:
+        create_preview_accounts()
         # Serve in a single thread so the temporary database lives for the whole session.
         from wsgiref.simple_server import make_server, WSGIServer
         from django.contrib.staticfiles.handlers import StaticFilesHandler
@@ -63,8 +83,12 @@ if __name__ == "__main__":
             request_queue_size = 128
 
         with make_server(
-            "127.0.0.1", 8018, StaticFilesHandler(get_wsgi_application()),
+            "127.0.0.1",
+            8018,
+            StaticFilesHandler(get_wsgi_application()),
             server_class=PreviewServer,
         ) as server:
-            print("ByteBite demo at http://127.0.0.1:8018/ (Ctrl+C to stop)", flush=True)
+            print(
+                "ByteBite demo at http://127.0.0.1:8018/ (Ctrl+C to stop)", flush=True
+            )
             server.serve_forever()

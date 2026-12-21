@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="15" fill="#ec4024"/><path fill="#fff" fill-rule="evenodd" d="M12 8h13q16 0 9 14 7 4 2 13-3 5-11 5H12zm9 7v6h4q6-3 0-6zm0 12v6h5q7-3 0-6z"/><circle cx="37" cy="20" r="5" fill="#ec4024"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ByteBite smiling bun</title>
+  <path fill="#f45820" d="M4 33C4 16 15 5 32 5c5 0 10 1 13 3-4 5-1 11 5 11-1 5 4 8 9 7l1 7c0 4-2 6-6 6H10c-4 0-6-2-6-6Z"/>
+  <path fill="#f45820" d="M6 47c6 1 10-4 15-3 8 2 11 6 19 3l9-4c4-1 6 1 10 2-1 10-9 14-19 14H23C14 59 8 55 6 47Z"/>
+  <g fill="#fff9ee"><ellipse cx="20" cy="25" rx="2.7" ry="3.8"/><ellipse cx="41" cy="25" rx="2.7" ry="3.8"/></g>
+  <path d="M26 30q5 6 10 0" fill="none" stroke="#fff9ee" stroke-width="3.2" stroke-linecap="round"/>
+  <circle fill="#ff9c26" cx="56" cy="10" r="4"/><circle fill="#f45820" cx="61" cy="18" r="2.3"/>
+</svg>

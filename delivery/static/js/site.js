@@ -18,6 +18,15 @@
         } catch {}
       }),
   );
+  const reveal = one("#reveal");
+  if (reveal)
+    reveal.onclick = () => {
+      const field = one("#id_password");
+      const show = field.type === "password";
+      field.type = show ? "text" : "password";
+      reveal.textContent = show ? "Hide" : "Show";
+      reveal.setAttribute("aria-pressed", String(show));
+    };
   const profile = one(".usernav");
   document.addEventListener("click", (e) => {
     if (profile && !profile.contains(e.target)) profile.open = false;
