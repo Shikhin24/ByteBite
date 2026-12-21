@@ -1,5 +1,5 @@
 from django.urls import include, path
-from . import accounts, views
+from . import accounts, photos, views
 
 urlpatterns = [
     path("", views.index, name="index"),
@@ -12,6 +12,7 @@ urlpatterns = [
         "restaurant/<int:restaurant_id>/view_menu/", views.view_menu, name="view_menu"
     ),
     path("discover/", views.discover, name="discover"),
+    path("photos/<uuid:photo_id>.webp", photos.serve, name="catalog_photo"),
     path("ready/", views.ready, name="ready"),
     path("", include("delivery.manager_urls")),
     path("", include("delivery.order_urls")),

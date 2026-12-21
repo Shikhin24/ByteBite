@@ -2,10 +2,11 @@
 {% block workspace %}
 <div class="mgr-edit">
   <div class="mgr-top"><div><span class="eyebrow">{{ restaurant.name|default:'Directory' }}</span><h1>{{ title }}</h1></div></div>
-  <form method="post">
+  <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
+    {% if field.name != "picture" and field.name != "photo_source" and field.name != "photo_file" %}
     <div class="mgr-field">
       {% if field.field.widget.input_type == 'checkbox' %}
         <label>{{ field }} {{ field.label }}</label>
@@ -15,7 +16,8 @@
       {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
       {{ field.errors }}
     </div>
-    {% endfor %}
+    {% endif %}{% endfor %}
+    {% include "photo_picker.html" %}
     <div class="mgr-actions"><button class="btn">Save changes</button><a class="btn secondary" href="{{ target }}">Cancel</a></div>
   </form>
   {% if form.instance.pk %}
@@ -29,3 +31,4 @@
   {% endif %}
 </div>
 {% endblock %}
+{% block scripts %}{% load static %}<script defer src="{% static 'js/photo.js' %}"></script>{% endblock %}

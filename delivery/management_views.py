@@ -17,41 +17,16 @@ from django.views.decorators.http import (
 )
 
 from .accounts import manager_required
+from .photos import PhotoForm
 from .models import AdminActivity, Item, Order, Restaurant
 
 web_url = URLValidator(schemes=["https", "http"])
 
 
-class PhotoForm(forms.ModelForm):
-    picture = forms.URLField(
-        label="Photo URL", max_length=500, validators=[URLValidator(schemes=["https"])]
-    )
-    # Bundled catalog images use static paths, not remotely hosted URLs.
-    # Keep those untouched unless the manager supplies a replacement.
-    replacement = forms.URLField(
-        label="Replace bundled photo (optional)",
-        required=False,
-        max_length=500,
-        validators=[URLValidator(schemes=["https"])],
-    )
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance.picture.startswith("food/"):
-            del self.fields["picture"]
-        else:
-            del self.fields["replacement"]
-
-    def save(self, commit=True):
-        if self.cleaned_data.get("replacement"):
-            self.instance.picture = self.cleaned_data["replacement"]
-        return super().save(commit=commit)
-
-
 class RestaurantForm(PhotoForm):
     location_url = forms.URLField(
         label="Map link (optional)",
-        help_text="For branch photos, use a Google Maps search URL with the verified query_place_id for this location.",
+        help_text="Paste a Google Maps location or share link here. Use the photo editor below for images.",
         required=False,
         max_length=500,
         validators=[web_url],
@@ -65,7 +40,7 @@ class RestaurantForm(PhotoForm):
 
     class Meta:
         model = Restaurant
-        fields = ["name", "area", "cuisine", "rating", "picture", "location_url"]
+        fields = ["name", "area", "cuisine", "rating", "location_url"]
         labels = {"area": "Neighbourhood", "cuisine": "Cuisines"}
         help_texts = {"cuisine": "Separate multiple cuisines with commas."}
 
@@ -89,7 +64,7 @@ class DishForm(PhotoForm):
 
     class Meta:
         model = Item
-        fields = ["name", "price", "description", "picture", "nonVeg"]
+        fields = ["name", "price", "description", "nonVeg"]
         labels = {"name": "Dish name", "nonVeg": "Contains meat, fish or eggs"}
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
@@ -212,7 +187,9 @@ def restaurant_editor(request, restaurant_id=None):
         else None
     )
     form = RestaurantForm(
-        request.POST if request.method == "POST" else None, instance=instance
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        instance=instance,
     )
     return _editor(request, form, reverse("show_restaurant"), "restaurant")
 
@@ -227,7 +204,9 @@ def menu_editor(request, restaurant_id=None, item_id=None):
     else:
         instance = Item(restaurant=get_object_or_404(Restaurant, pk=restaurant_id))
     form = DishForm(
-        request.POST if request.method == "POST" else None, instance=instance
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        instance=instance,
     )
     target = reverse("open_update_menu", args=[instance.restaurant_id])
     return _editor(request, form, target, "dish", instance.restaurant)

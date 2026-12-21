@@ -321,7 +321,7 @@ DISHES = {
         "Crispy chicken burger",
         "Fried chicken, pickles and pepper mayo in a toasted bun.",
         229,
-        "burger2",
+        "burger",
         meat=True,
     ),
     "bean": dish(
@@ -334,7 +334,7 @@ DISHES = {
         "Aloo tikki burger",
         "Crisp potato patty, sliced onions and mint chutney.",
         119,
-        "burger",
+        "burger2",
     ),
     "paneerburger": dish(
         "Chilli paneer burger",
@@ -436,7 +436,7 @@ DISHES = {
         "Achari paneer tikka",
         "Paneer and bell pepper skewers with pickle spices.",
         249,
-        "grill",
+        "paneer",
     ),
     "masala": dish(
         "Masala dosa",

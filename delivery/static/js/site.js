@@ -37,10 +37,12 @@
   const fallback = (img) => {
     if (!img.dataset.failed) {
       img.dataset.failed = 1;
-      img.src = document.body.dataset.fallback;
+      img.src = img.dataset.fallback || document.body.dataset.fallback;
+      const credit = img.parentElement?.querySelector(".photo-credit");
+      if (credit) credit.hidden = true;
     }
   };
-  document.querySelectorAll("img").forEach((img) => {
+  document.querySelectorAll("img:not(.photo-stage img)").forEach((img) => {
     img.onerror = () => fallback(img);
     if (img.complete && !img.naturalWidth) fallback(img);
   });

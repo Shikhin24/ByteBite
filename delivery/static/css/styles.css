@@ -1202,3 +1202,157 @@ button:disabled,
     }
   }
 }
+.feature {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.feature img {
+  pointer-events: none;
+}
+.slides {
+  gap: 2px;
+  background: #24140770;
+  border-radius: 40px;
+  padding-inline: 10px 4px;
+}
+.slides button {
+  padding: 9px 7px;
+  min-height: 38px;
+}
+.slides #slide-play {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  color: white;
+}
+#slide-play:after {
+  display: none;
+}
+#slide-play span {
+  display: block;
+  width: 10px;
+  height: 12px;
+  border-left: 3px solid;
+  border-right: 3px solid;
+}
+#slide-play.paused span {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-left: 10px solid white;
+  border-right: none;
+}
+.choice-button {
+  font-weight: 600;
+  text-align: left;
+  background: transparent;
+  white-space: nowrap;
+  color: inherit;
+  padding: 9px 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.place .choice-button {
+  width: 114px;
+  padding-right: 20px;
+}
+.sorting label.chip {
+  position: relative;
+}
+.sorting label.chip .choice-button:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+.mgr .choice-button,
+.choice-button#diet,
+.menuview .choice-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.mgr .choice-button:after,
+.menuview .choice-button:after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  margin-bottom: 4px;
+}
+.choice-list {
+  position: fixed;
+  z-index: 90;
+  border-radius: 18px;
+  padding: 6px;
+  background: var(--card);
+  box-shadow: 0 12px 44px #31160020;
+  border: 1px solid var(--line);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.choice-list button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: none;
+  font-size: 15px;
+}
+.choice-list button:hover,
+.choice-list button:focus {
+  background: var(--wash);
+  outline: none;
+}
+.choice-list [aria-selected="true"] {
+  background: color-mix(in srgb, var(--red) 10%, var(--card));
+  font-weight: 700;
+  color: var(--red);
+}
+.choice-list [aria-selected="true"]:after {
+  content: "✓";
+}
+.choice-button[aria-expanded="true"] {
+  color: var(--red);
+}
+@media (max-width: 620px) {
+  .place .choice-button {
+    width: auto;
+    max-width: 80vw;
+    padding-block: 3px;
+  }
+  .catalog label.chip .choice-button {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    width: 100%;
+  }
+  .slides {
+    bottom: 10px;
+    right: 10px;
+  }
+  .slides button {
+    padding: 6px 5px;
+  }
+  .feature .copy {
+    padding-bottom: 54px;
+  }
+}
+.catalog-note {
+  font-size: 13px;
+  margin: -6px 0 15px;
+}

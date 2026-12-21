@@ -8,7 +8,7 @@
 <div class="copy"><div class="kicker">Bengaluru picks</div>
 <h1><span>Pizza night,</span> <em>done right.</em></h1>
 <a class="btn" id="explore" href="#restaurants"><span>Explore pizza</span> {% include 'icon.html' with i='arrow' %}</a></div>
-<div class="slides">{% for group in choices %}{% if group == 'Pizza' or group == 'Burgers' or group == 'South Indian' %}{% food_image group as src %}<button aria-label="Show {{ group }}" data-group="{{ group }}" data-img="{{ src }}" aria-pressed="{% if group == 'Pizza' %}true{% else %}false{% endif %}"></button>{% endif %}{% endfor %}</div>
+<div class="slides">{% for group in choices %}{% if group == 'Pizza' or group == 'Burgers' or group == 'South Indian' %}{% food_image group as src %}<button aria-label="Show {{ group }}" data-group="{{ group }}" data-img="{{ src }}" aria-pressed="{% if group == 'Pizza' %}true{% else %}false{% endif %}"></button>{% endif %}{% endfor %}<button id="slide-play" aria-label="Pause slideshow" type="button"><span></span></button></div>
 </section>
 {% if preview %}<p class="muted">Preview menu · Open a restaurant to see current availability.</p>{% endif %}
 <div class="sectionbar"><h2>What are you craving?</h2><div class="arrows"><button aria-label="Previous cuisines" data-shift="-1">{% include 'icon.html' with i='arrow' %}</button><button aria-label="More cuisines" data-shift="1">{% include 'icon.html' with i='arrow' %}</button></div></div>
@@ -18,6 +18,7 @@
 <div class="sorting"><button class="chip" id="pick">Surprise me</button><button class="chip" id="saved" aria-pressed="false">{% include 'icon.html' with i='heart' %} Saved</button><button class="chip" id="rating" aria-pressed="false">4.3+ rating</button>
 <label class="chip">{% include 'icon.html' with i='filter' %}<select id="sort" aria-label="Sort restaurants"><option value="default">Top rated</option><option value="name">Name A–Z</option></select></label></div></div>
 <div class="results" hidden><span id="resultcount" role="status"></span><button class="plain reset">Clear filters</button></div>
+<p class="catalog-note muted">Food photos illustrate the cuisine. Brand photos may show a different branch.</p>
 <div class="places">
 {% for r in restaurants %}<article class="eatery" data-name="{{ r.name }}" data-area="{{ r.area }}" data-group="{{ r.group }}" data-rating="{{ r.rating }}" data-search="{{ r.name }} {{ r.cuisine }} {{ r.group }} {{ r.area }}">
 {% include 'venue.html' with venue=r style='shot' %}

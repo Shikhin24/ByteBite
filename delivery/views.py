@@ -64,6 +64,7 @@ def catalog():
 @require_safe
 def view_menu(request, restaurant_id):
     restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
+    restaurant.group = category(restaurant)
     counts = cart_quantities(request)
     items = list(restaurant.items.select_related("restaurant").order_by("id"))
     for item in items:

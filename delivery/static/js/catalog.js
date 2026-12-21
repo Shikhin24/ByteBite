@@ -46,6 +46,7 @@
   }
   function clear() {
     cuisine = area.value = search.value = "";
+    area.dispatchEvent(new Event("change"));
     toggle(saved, false);
     toggle(rating, false);
     filter();
@@ -149,56 +150,118 @@
   const cover = one("#cover"),
     original = cover.src,
     sizes = cover.srcset;
-  const slides = all(".slides button");
-  slides.forEach(
-    (b) =>
-      (b.onclick = () => {
-        slides.forEach((t) => toggle(t, b === t));
-        const group = b.dataset.group;
-        cover.srcset = group === "Pizza" ? sizes : "";
-        cover.src = group === "Pizza" ? original : b.dataset.img;
+  const slides = all(".slides [data-group]"),
+    hero = one(".feature"),
+    play = one("#slide-play"),
+    caption = one(".copy");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = reduced.matches,
+    index = slides.findIndex(pressed),
+    timer;
+  function schedule() {
+    clearTimeout(timer);
+    if (!paused && slides.length > 1 && !document.hidden)
+      timer = setTimeout(() => {
+        if (hero.offsetWidth && !hero.matches(":focus-within"))
+          show(index + 1, 1);
+        else schedule();
+      }, 5200);
+  }
+  function show(next, direction) {
+    const target = (next + slides.length) % slides.length;
+    if (target === index) {
+      schedule();
+      return;
+    }
+    hero.querySelectorAll(".outgoing").forEach((el) => el.remove());
+    const animate = index >= 0 && !reduced.matches;
+    if (animate) {
+      const previous = cover.cloneNode();
+      previous.removeAttribute("id");
+      previous.className = "outgoing";
+      hero.prepend(previous);
+      previous.animate(
         [
-          one(".feature h1 span").textContent,
-          one(".feature em").textContent,
-          one("#explore span").textContent,
-        ] = copy[group];
+          { transform: "translateX(0)" },
+          { transform: "translateX(" + direction * 100 + "%)" },
+        ],
+        { duration: 640, easing: "cubic-bezier(.65,0,.25,1)" },
+      ).onfinish = () => previous.remove();
+    }
+    index = target;
+    slides.forEach((s, i) => toggle(s, i === index));
+    const current = slides[index],
+      group = current.dataset.group;
+    cover.srcset = group === "Pizza" ? sizes : "";
+    cover.src = group === "Pizza" ? original : current.dataset.img;
+    [
+      one(".feature h1 span").textContent,
+      one(".feature em").textContent,
+      one("#explore span").textContent,
+    ] = copy[group];
+    if (animate) {
+      cover.animate(
+        [
+          { transform: "translateX(" + -direction * 100 + "%)" },
+          { transform: "translateX(0)" },
+        ],
+        { duration: 640, easing: "cubic-bezier(.65,0,.25,1)" },
+      );
+      caption.animate(
+        [
+          { opacity: 0, transform: "translateX(" + -direction * 30 + "px)" },
+          { opacity: 1, transform: "translateX(0)" },
+        ],
+        { duration: 540 },
+      );
+    }
+    schedule();
+  }
+  function control() {
+    play.setAttribute(
+      "aria-label",
+      paused ? "Play slideshow" : "Pause slideshow",
+    );
+    play.classList.toggle("paused", paused);
+    schedule();
+  }
+  play.onclick = () => {
+    paused = !paused;
+    play.blur();
+    control();
+  };
+  reduced.addEventListener("change", () => {
+    paused = reduced.matches;
+    control();
+  });
+  document.addEventListener("visibilitychange", schedule);
+  one(".slides").hidden = slides.length < 2;
+  slides.forEach(
+    (s, i) =>
+      (s.onclick = () => {
+        show(i, i < index ? -1 : 1);
+        if (s.matches(":focus-visible") === false) s.blur();
       }),
   );
-  const hero = one(".feature");
   let start;
-  hero.addEventListener(
-    "touchstart",
-    (e) => {
-      start = e.touches[0];
-    },
-    { passive: true },
-  );
-  hero.addEventListener(
-    "touchend",
-    (e) => {
-      if (!start || slides.length < 2) return;
-      const end = e.changedTouches[0];
-      const dx = end.clientX - start.clientX;
-      if (
-        Math.abs(dx) > 55 &&
-        Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.5
-      ) {
-        slides[
-          (slides.findIndex(pressed) + (dx < 0 ? 1 : -1) + slides.length) %
-            slides.length
-        ].click();
-      }
-      start = null;
-    },
-    { passive: true },
-  );
-  if (!slides.some(pressed)) {
-    if (slides.length) slides[0].click();
-    else one(".feature").hidden = true;
-  }
+  hero.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("button,a")) start = e;
+  });
+  hero.addEventListener("pointercancel", () => (start = null));
+  hero.addEventListener("pointerup", (e) => {
+    if (!start || !slides.length) return;
+    const dx = e.clientX - start.clientX,
+      dy = e.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4)
+      show(index - Math.sign(dx), Math.sign(dx));
+  });
+  if (!slides.length) hero.hidden = true;
+  else if (index === -1) show(0, 1);
+  control();
   one("#explore").onclick = () => {
     clear();
-    cuisine = slides.find(pressed)?.dataset.group || "";
+    cuisine = slides[index]?.dataset.group || "";
     filter();
   };
   filter();

@@ -49,9 +49,21 @@ def food_image(group, folder="food"):
     return static(folder + "/" + PHOTOS.get(group, "rice") + ".webp")
 
 
+# The original catalog's brand images are illustrative, not branch confirmations.
+VENUES = {
+    "mcdonald's": "https://restaurantindia.s3.ap-south-1.amazonaws.com/s3fs-public/2019-08/shutterstock_1181606473.jpg",
+    "burger king": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/01/8d/17/good-service-for-a-change.jpg?w=900&h=-1&s=1",
+    "truffles": "https://b.zmtcdn.com/data/pictures/9/18631839/048ffe65f5e8457915ffd7a0976558ce.jpg",
+    "ctr": "https://upload.wikimedia.org/wikipedia/commons/1/18/SriSagara_Hotel_or_CTR_or_Central_Tiffin_Rooms%2C_Malleshwaram%2C_Bengaluru.webp",
+    "vidyarthi bhavan": "https://upload.wikimedia.org/wikipedia/commons/9/9d/VidyarthiBhavanEntrance.jpg",
+}
+
+
 @register.simple_tag
 def photo(obj):
     image = obj.picture or ""
+    if re.fullmatch(r"/photos/[a-f0-9-]{36}\.webp", image):
+        return image
     if image.startswith("https://") and not image.startswith(
         (
             "https://images.unsplash.com/photo-1600891964599-f61ba0e24092",
@@ -59,9 +71,28 @@ def photo(obj):
         )
     ):
         return image
+    if hasattr(obj, "cuisine") and obj.name.lower() in VENUES:
+        return VENUES[obj.name.lower()]
+    if image.startswith("food/") and not hasattr(obj, "cuisine"):
+        # Older demo rows still refer to the original stock image slots.
+        replacements = {
+            "Crispy chicken burger": "burger",
+            "Aloo tikki burger": "burger2",
+            "Achari paneer tikka": "paneer",
+        }
+        if obj.name in replacements:
+            return static("food/" + replacements[obj.name] + ".webp")
     if image.startswith("food/") and image.split("/")[-1] in {
         f"{name}.webp"
-        for name in [*PHOTOS.values(), "rice", "indian", "burger2", "pizza2", "chicken"]
+        for name in [
+            *PHOTOS.values(),
+            "rice",
+            "indian",
+            "burger2",
+            "pizza2",
+            "chicken",
+            "paneer",
+        ]
     }:
         return static("food/" + image.split("/")[-1])
     restaurant = obj if hasattr(obj, "cuisine") else obj.restaurant

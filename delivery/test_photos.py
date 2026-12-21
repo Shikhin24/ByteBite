@@ -1,0 +1,86 @@
+from io import BytesIO
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+from PIL import Image
+from .models import User, Restaurant, CatalogPhoto
+
+
+def sample():
+    file = BytesIO()
+    Image.new("RGB", (1300, 900), "orange").save(file, "JPEG")
+    return SimpleUploadedFile("sample.jpg", file.getvalue(), content_type="image/jpeg")
+
+
+class PhotoTests(TestCase):
+    def setUp(self):
+        self.data = dict(name="Photo Kitchen", area="Test", cuisine="Grill", rating=4)
+        session = self.client.session
+        session["customer_id"] = User.objects.create(
+            username="Cook", email="cook@example.org", is_manager=True
+        ).pk
+        session.save()
+
+    def test_upload_keep_replace_link_and_cleanup(self):
+        url = reverse("add_restaurant")
+        response = self.client.post(
+            url, {**self.data, "photo_source": "upload", "photo_file": sample()}
+        )
+        self.assertEqual(response.status_code, 302)
+        r = Restaurant.objects.get()
+        old = r.picture
+        image = self.client.get(old)
+        self.assertEqual(image["Content-Type"], "image/webp")
+        self.assertLessEqual(Image.open(BytesIO(image.content)).width, 1000)
+        self.assertContains(self.client.get("/"), old)
+        edit = reverse("update_restaurant", args=[r.pk])
+        self.client.post(edit, {**self.data, "photo_source": "keep"})
+        r.refresh_from_db()
+        self.assertEqual(r.picture, old)
+        self.client.post(
+            edit, {**self.data, "photo_source": "upload", "photo_file": sample()}
+        )
+        r.refresh_from_db()
+        self.assertNotEqual(r.picture, old)
+        self.assertEqual(self.client.get(old).status_code, 404)
+        link = "https://lh3.googleusercontent.com/photo-test"
+        self.client.post(edit, {**self.data, "photo_source": "url", "picture": link})
+        r.refresh_from_db()
+        self.assertEqual(r.picture, link)
+        self.assertFalse(CatalogPhoto.objects.exists())
+
+    def test_dish_upload_and_remove(self):
+        r = Restaurant.objects.create(**self.data)
+        response = self.client.post(
+            reverse("update_menu", args=[r.pk]),
+            dict(
+                name="Kebab",
+                description="Paneer",
+                price=80,
+                photo_source="upload",
+                photo_file=sample(),
+            ),
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertContains(
+            self.client.get(reverse("view_menu", args=[r.pk])), r.items.get().picture
+        )
+        r.delete()
+        self.assertFalse(CatalogPhoto.objects.exists())
+
+    def test_invalid_inputs(self):
+        for data in [
+            dict(photo_source="url", picture="https://maps.app.goo.gl/test"),
+            dict(
+                photo_source="upload",
+                photo_file=SimpleUploadedFile("x.jpg", b"not an image"),
+            ),
+            dict(photo_source="upload"),
+            dict(photo_source="keep"),
+        ]:
+            response = self.client.post(
+                reverse("add_restaurant"), {**self.data, **data}
+            )
+            self.assertTrue(response.context["form"].errors)
+        self.assertFalse(CatalogPhoto.objects.exists())
+        self.assertFalse(Restaurant.objects.exists())

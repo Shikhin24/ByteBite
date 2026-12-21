@@ -1,6 +1,10 @@
 {% load food %}
 {% place_id venue as pid %}
-<div class="venue-photo {{ style }}" {% if maps_browser_key and pid %}data-place="{{ pid }}"{% endif %}>
-  <img src="{% photo venue %}" alt="" {% if style == 'shot' %}width="640" height="460" loading="lazy" decoding="async"{% endif %}>
-  <div class="photo-credit" hidden></div>
+<div class="venue-photo {{ style }}" {% if maps_browser_key and pid and venue.picture|slice:":5" != "/phot" and venue.picture|slice:":8" != "https://" %}data-place="{{ pid }}"{% endif %}>
+  <img data-fallback="{% food_image venue.group %}" referrerpolicy="no-referrer" src="{% photo venue %}" alt="" {% if style == 'shot' %}width="640" height="460" loading="lazy" decoding="async"{% endif %}>
+  {% photo venue as shown %}
+  {% if 'VidyarthiBhavanEntrance' in shown %}<div class="photo-credit"><a href="https://commons.wikimedia.org/wiki/File:VidyarthiBhavanEntrance.jpg" target="_blank" rel="noopener">Sarvagnya</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></div>
+  {% elif 'SriSagara' in shown %}<div class="photo-credit">Mallikarjunasj · CC0</div>
+  {% elif 'zmtcdn.com/' in shown or 'tripadvisor.com/' in shown or 'restaurantindia.s3.' in shown %}<div class="photo-credit">Brand photo</div>
+  {% else %}<div class="photo-credit" hidden></div>{% endif %}
 </div>

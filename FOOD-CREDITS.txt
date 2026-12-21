@@ -1,16 +1,21 @@
 biryani https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8
-burger https://images.unsplash.com/photo-1568901346375-23c9450c58cd
-burger2 https://images.unsplash.com/photo-1550547660-d9450f859349
+burger https://images.unsplash.com/photo-1790010381881-f081fa7eab1e
+burger2 https://images.unsplash.com/photo-1520072959219-c595dc870360
 chicken https://images.unsplash.com/photo-1562967914-608f82629710
 curry https://images.unsplash.com/photo-1585937421612-70a008356fbe
 dosa https://images.unsplash.com/photo-1668236543090-82eba5ee5976
-grill https://images.unsplash.com/photo-1529193591184-b1d58069ecdd
+grill https://images.unsplash.com/photo-1755438538504-97119f066871
 healthy https://images.unsplash.com/photo-1512621776951-a57141f2eefd
 hero https://images.unsplash.com/photo-1513104890138-7c749659a591
 indian https://images.unsplash.com/photo-1603894584373-5ac82b2ae398
 noodles https://images.unsplash.com/photo-1569718212165-3a8278d5f624
 pasta https://images.unsplash.com/photo-1473093295043-cdd812d0e601
 pizza https://images.unsplash.com/photo-1574071318508-1cdbab80d002
-pizza2 https://images.unsplash.com/photo-1604382355076-af4b0eb60143
+pizza2 https://images.unsplash.com/photo-1604068549290-dea0e4a305ca
 rice https://images.unsplash.com/photo-1603133872878-684f208fb84b
 taco https://images.unsplash.com/photo-1565299585323-38d6b0865b47
+paneer and grill thumbnail https://images.unsplash.com/photo-1793093399980-78c115de8377
+
+Linked brand images (original project links, not branch verification): McDonald's / Restaurant India, Burger King / Tripadvisor, Truffles / Zomato.
+Vidyarthi Bhavan entrance, Sarvagnya, CC BY 2.5, displayed with a CSS crop: https://commons.wikimedia.org/wiki/File:VidyarthiBhavanEntrance.jpg https://creativecommons.org/licenses/by/2.5/
+CTR Malleshwaram, Mallikarjunasj, CC0: https://commons.wikimedia.org/wiki/File:SriSagara_Hotel_or_CTR_or_Central_Tiffin_Rooms,_Malleshwaram,_Bengaluru.webp

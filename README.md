@@ -21,7 +21,15 @@ For quick access, open [Sign in](http://127.0.0.1:8018/signin) and choose **Cust
 
 Try a search for pizza, save a restaurant, add two dishes, and sign up from the cart. The session keeps compatible guest items. Select simulated payment and open the receipt. Favourites stay in the browser on the current origin.
 
-## Restaurant photos
+## Restaurant and dish photos
+
+In the custom admin dashboard open Restaurants, then Edit or Menu. Choose **Upload** for a JPEG, PNG or WebP up to 5 MB and 16 megapixels. ByteBite rotates, downsizes and re-encodes the file as WebP. Compressed images live in a separate database table with a public cacheable URL. This is intended for a small portfolio catalog. Check database usage before expanding. Local preview uploads disappear on restart.
+
+**Image link** accepts a direct HTTPS photo address including links without a file extension. The browser previews and loads linked images directly. Hosts can block requests or expire links. Use **Keep current** to leave the image unchanged. A Maps location link goes into the separate map field. Uploaded and manually linked images take priority over optional Places integration.
+
+The banner cycles every 5.2 seconds while visible, supports touch or mouse swipes and includes a pause control. Reduced-motion preferences disable automatic movement initially. Custom dropdowns support arrow keys, typing and Escape.
+
+### Photo sources
 
 Every restaurant has a Google Maps link using its saved location or its name and neighbourhood. The sample catalog uses illustrative food images. Use **Surprise me** to choose among currently filtered restaurants, or swipe the featured banner.
 
@@ -86,7 +94,7 @@ The baseline used commit e196bde. Both measurements used Django's test client an
 
 ## Release checklist
 
-1. Back up the target database and rehearse migration 0022 on a copy. It changes prices to decimals, adds orders and manager permissions, and enforces one cart per customer. Duplicate cart ownership stops migration for manual review.
+1. Back up the target database and rehearse migrations 0022 and 0023 on a copy. Migration 0023 adds the catalog photo table and lengthens image URL fields. Migration 0022 introduces the order schema. It changes prices to decimals, adds orders and manager permissions, and enforces one cart per customer. Duplicate cart ownership stops migration for manual review.
 2. Set DEBUG=False, SECRET_KEY and DATABASE_URL in Render. Optional RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be test credentials. Never commit credentials or grant access by display name. Check the actual Python runtime in the build logs.
 3. The existing web service tracks main. Its build command is ./build.sh and its start command is gunicorn ByteBite.wsgi:application. Builds collect versioned static assets and run migrations. Do not merge until ready for automatic deployment.
 4. Grant the verified manager account using the command above. For old demo data, preview python manage.py curate_menu --dry-run before running python manage.py curate_menu. This updates unchanged legacy sample dishes and prices, including items referenced by existing carts. It skips custom menus on conflicting names. Seeding and curation never run in the web build.
