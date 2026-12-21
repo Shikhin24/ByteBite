@@ -36,8 +36,13 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="wrap sitefoot"><strong>ByteBite</strong><span>Bengaluru · Demo only, no real deliveries</span><button class="plain theme" type="button">Switch theme</button>
-{% block photo_credits %}{% endblock %}
+<button class="plain credits-link" type="button" popovertarget="photo-credits">Photo credits</button>
 </footer>
+<aside id="photo-credits" popover aria-label="Photo credits">
+  <strong>Photo credits</strong>
+  {% block photo_credits %}{% endblock %}
+  <button class="plain" type="button" popovertarget="photo-credits" popovertargetaction="hide">Close</button>
+</aside>
 <div id="toast" role="status" hidden></div>
 {% if maps_browser_key and not preview %}<script defer src="{% static 'js/places.js' %}" data-key="{{ maps_browser_key }}"></script>{% endif %}
 {% block scripts %}{% endblock %}

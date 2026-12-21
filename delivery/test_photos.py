@@ -93,14 +93,17 @@ class PhotoTests(TestCase):
             for path in ("/", menu):
                 page = self.client.get(path)
                 self.assertEqual(page.status_code, 200)
-                main, footer = page.content.decode().split("<footer", 1)
+                main, rest = page.content.decode().split("<footer", 1)
+                footer, credits = rest.split("</footer>", 1)
+                self.assertNotIn('class="photo-credit"', footer)
+                self.assertNotIn("Sarvagnya", footer)
                 self.assertIn(restaurant.picture, main)
                 if path == menu:
                     self.assertIn(dish.picture, main)
                 self.assertNotIn("photo-credit", main)
                 self.assertNotIn("Brand photo", main)
                 if source == "url":
-                    self.assertIn("Sarvagnya", footer)
+                    self.assertIn("Sarvagnya", credits)
 
     def test_invalid_inputs(self):
         for data in [

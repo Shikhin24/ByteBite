@@ -1154,9 +1154,33 @@ button:disabled,
   width: 100%;
   object-fit: cover;
 }
-.sitefoot .photo-credit {
-  flex-basis: 100%;
-  font-size: 12px;
+.sitefoot .credits-link {
+  margin: 0;
+}
+.sitefoot:not(:has(+ #photo-credits .photo-credit:not([hidden]))) .credits-link,
+#photo-credits:not(:popover-open) {
+  display: none;
+}
+#photo-credits {
+  width: min(380px, 90vw);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+}
+#photo-credits::backdrop {
+  background: #15100f66;
+}
+#photo-credits button {
+  color: var(--red);
+  font-weight: 700;
+  min-height: 40px;
+}
+.photo-credit:not([hidden]) {
+  display: block;
+  margin-block: 14px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .photo-credit a {
