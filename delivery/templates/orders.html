@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your orders · ByteBite{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/basket.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap basket basket-history">
+  {% if orders %}
+  <header class="basket-heading">
+    <a href="{% url 'index' %}">{% include 'icon.html' with i='arrow' %} Explore restaurants</a>
+    <h1>Your orders</h1>
+    <p class="muted">A record of your demo purchases. No real payments or deliveries.</p>
+  </header>
+  {% for order in orders %}
+  <article class="basket-card receipt">
+    <header>
+      <div>
+        <p class="muted">#{{ order.id }} &middot; <time datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"j M Y, g:i a T" }}</time></p>
+        <h2>{{ order.restaurant_name }}</h2>
+      </div>
+      <span class="receipt-status">{% include 'icon.html' with i='check' %} {{ order.get_status_display }}</span>
+    </header>
+    <details{% if forloop.first %} open{% endif %}>
+      <summary>Order details <strong>₹{{ order.total|floatformat:2 }}</strong></summary>
+      {% for line in order.lines.all %}
+      <div class="bill-line">
+        <span>{{ line.quantity }} × {{ line.name }}</span><span>₹{{ line.subtotal|floatformat:2 }}</span>
+      </div>
+      {% endfor %}
+      <div class="receipt-address muted">{% include 'icon.html' with i='pin' %} {{ order.address }}</div>
+    </details>
+  </article>
+  {% endfor %}
+  {% else %}
+  <section class="basket-empty">
+    {% include 'icon.html' with i='bag' %}
+    <h1>No orders yet</h1>
+    <p class="muted">Your first demo order will appear here.</p>
+    <a class="btn" href="{% url 'index' %}">Explore restaurants {% include 'icon.html' with i='arrow' %}</a>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

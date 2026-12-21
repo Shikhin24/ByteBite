@@ -1,0 +1,70 @@
+from io import StringIO
+
+from django.contrib.staticfiles import finders
+from django.core.management import call_command
+from django.test import TestCase
+
+from .management.commands.curate_menu import OLD_COVER, OLD_PHOTO
+from .models import Item, Restaurant
+
+
+class DemoMenuTests(TestCase):
+    def run_command(self, name, **kwargs):
+        output = StringIO()
+        call_command(name, stdout=output, **kwargs)
+        return output.getvalue()
+
+    def legacy(self):
+        r = Restaurant.objects.create(
+            name="Pizza Hut",
+            area="Whitefield",
+            cuisine="Pizza",
+            rating=4,
+            picture=OLD_COVER,
+            location_url="https://maps.google.com",
+        )
+        return r.items.create(
+            name="Special Dish",
+            price=249,
+            description="Signature Pizza dish",
+            nonVeg=True,
+            picture=OLD_PHOTO,
+        )
+
+    def test_seed_idempotent(self):
+        self.run_command("seed_data", dry_run=True)
+        self.assertFalse(Restaurant.objects.exists())
+        self.assertIn("40 restaurants and 160 dishes", self.run_command("seed_data"))
+        self.assertIn("Added 0 restaurants", self.run_command("seed_data"))
+        self.assertIn("Upgraded 0 menus", self.run_command("curate_menu"))
+        for r in Restaurant.objects.prefetch_related("items"):
+            self.assertEqual(len({i.name for i in r.items.all()}), 4)
+            self.assertTrue(finders.find(r.picture))
+            for item in r.items.all():
+                self.assertTrue(finders.find(item.picture))
+
+    def test_upgrade_keeps_ids_and_customer_supplied_dishes(self):
+        item = self.legacy()
+        custom = item.restaurant.items.create(
+            name="House special",
+            description="Seasonal",
+            price=185,
+            picture="https://example.com/meals",
+        )
+        self.assertIn("Would upgrade 1", self.run_command("curate_menu", dry_run=True))
+        item.refresh_from_db()
+        self.assertEqual(item.name, "Special Dish")
+        self.assertIn("Upgraded 1", self.run_command("curate_menu"))
+        self.assertIn("Upgraded 0", self.run_command("curate_menu"))
+        item.refresh_from_db()
+        self.assertEqual(item.name, "Smoky chicken pizza")
+        self.assertEqual(Item.objects.count(), 5)
+        custom.refresh_from_db()
+        self.assertEqual(custom.name, "House special")
+
+    def test_customised_fixture_skipped(self):
+        item = self.legacy()
+        item.price = 250
+        item.save()
+        self.assertIn("Upgraded 0", self.run_command("curate_menu"))
+        self.assertEqual(Item.objects.count(), 1)

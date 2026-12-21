@@ -1,0 +1,61 @@
+"""Run a disposable local demo or build an anonymous Render static preview."""
+
+import os
+import secrets
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+
+def prepare():
+    os.environ.pop("RENDER", None)
+    os.environ.update(
+        DJANGO_SETTINGS_MODULE="ByteBite.settings",
+        DATABASE_URL="",
+        DEBUG="True",
+        SECRET_KEY=secrets.token_urlsafe(48),
+        RAZORPAY_KEY_ID="",
+        RAZORPAY_KEY_SECRET="",
+    )
+    import django
+    from django.conf import settings
+
+    settings.DATABASES = {
+        "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}
+    }
+    settings.STATIC_ROOT = ROOT / "public" / "static"
+    django.setup()
+    from django.core.management import call_command
+
+    call_command("migrate", verbosity=0, interactive=False)
+    call_command("seed_data")
+
+
+def build_preview():
+    from django.core.management import call_command
+    from django.template.loader import render_to_string
+    from delivery.views import catalog
+
+    call_command("collectstatic", verbosity=0, interactive=False)
+    html = render_to_string(
+        "customer_home.html",
+        {
+            **catalog(),
+            "preview": "https://bytebiteapp.onrender.com",
+        },
+    )
+    (ROOT / "public" / "index.html").write_text(html, encoding="utf8")
+
+
+if __name__ == "__main__":
+    prepare()
+    if "--static" in sys.argv:
+        build_preview()
+    else:
+        from django.core.management import call_command
+
+        # In-memory SQLite requires a single process and thread.
+        call_command(
+            "runserver", "127.0.0.1:8018", use_reloader=False, use_threading=False
+        )

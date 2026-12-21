@@ -1,143 +1,31 @@
-{% extends "base.html" %}
-{% block title %}User | Home{% endblock %}
+{% extends "base.html" %}{% load static food %}
+
+{% block search %}<label class="find">{% include 'icon.html' with i='search' %}<input type="search" id="q" placeholder="Search restaurants or cuisines" aria-label="Search restaurants or cuisines"></label>{% endblock %}
 {% block content %}
-
-<div class="page-container">
-
-  <div class="customer-topbar">
-    <div>
-      <h1>Welcome, {{ username }}</h1>
-      <p class="muted">Choose a restaurant to start ordering</p>
-    </div>
-
-    <div class="top-right">
-      <input type="text" id="restaurant-search" placeholder="Search restaurants..." />
-
-      <select id="cuisine-filter">
-        <option value="all">All Cuisines</option>
-        {% for c in cuisines %}
-        <option value="{{ c|lower }}">{{ c }}</option>
-        {% endfor %}
-      </select>
-
-      <select id="rating-filter">
-        <option value="0">All Ratings</option>
-        {% for r in ratings %}
-        <option value="{{ r }}">{{ r }}★ & above</option>
-        {% endfor %}
-      </select>
-
-      <a href="{% url 'view_cart' %}" class="cart-btn">
-        🛒 Cart <span id="cart-count">{{ cart_count }}</span>
-      </a>
-
-      <form action="{% url 'logout' %}" method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn ghost">Logout</button>
-      </form>
-
-
-    </div>
-
-  </div>
-
-  <div class="restaurant-grid">
-    {% for r in restaurantList %}
-    <div class="restaurant-card" data-url="{% url 'view_menu' r.id %}">
-      <div class="restaurant-image">
-        <img src="{{ r.picture }}" alt="{{ r.name }}">
-      </div>
-
-      <div class="restaurant-body">
-        <h3>{{ r.name }}</h3>
-
-        <div class="meta">
-          <div class="meta-left">
-            {% for c in r.cuisine_list %}
-            <span class="pill">{{ c }}</span>
-            {% endfor %}
-          </div>
-          <span class="rating">⭐ {{ r.rating }}</span>
-        </div>
-
-        <div class="location-row">
-          {% if r.location_url %}
-          <a href="{{ r.location_url }}" target="_blank" class="location-btn">
-            📍 {{ r.area }}
-          </a>
-          {% else %}
-          <span class="location-placeholder">Location not available</span>
-          {% endif %}
-        </div>
-
-
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-
-</div>
-
-<script>
-  window.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("restaurant-search").value = "";
-    document.getElementById("cuisine-filter").value = "all";
-    document.getElementById("rating-filter").value = "0";
-  });
-</script>
-
-
-<script>
-  const searchInput = document.getElementById("restaurant-search");
-  const cuisineFilter = document.getElementById("cuisine-filter");
-  const ratingFilter = document.getElementById("rating-filter");
-
-  const restaurantCards = document.querySelectorAll(".restaurant-card");
-
-  function filterRestaurants() {
-    const searchText = searchInput.value.toLowerCase();
-    const cuisineValue = cuisineFilter.value.toLowerCase();
-    const minRating = parseFloat(ratingFilter.value);
-
-    restaurantCards.forEach(card => {
-      const name = card.querySelector("h3").innerText.toLowerCase();
-      const cuisine = [...card.querySelectorAll(".pill")].map(pill => pill.innerText.toLowerCase());
-      const ratingText = card.querySelector(".rating").innerText;
-      const rating = parseFloat(ratingText.replace("⭐", "").trim()) || 0;
-
-
-      const matchesSearch = name.includes(searchText) || cuisine.some(c => c.includes(searchText));
-
-      const matchesCuisine = cuisineValue === "all" || cuisine.includes(cuisineValue);
-
-      const matchesRating =
-        rating >= minRating;
-
-      card.style.display =
-        matchesSearch && matchesCuisine && matchesRating
-          ? "block"
-          : "none";
-    });
-  }
-
-  searchInput.addEventListener("input", filterRestaurants);
-  cuisineFilter.addEventListener("change", filterRestaurants);
-  ratingFilter.addEventListener("change", filterRestaurants);
-</script>
-
-<script>
-  document.querySelectorAll(".restaurant-card").forEach(card => {
-    card.addEventListener("click", (e) => {
-      // If user clicked a button or link, let it handle itself
-      if (e.target.closest("a") || e.target.closest("button")) return;
-
-
-      const url = card.dataset.url;
-      if (url) {
-        window.location.href = url;
-      }
-    });
-  });
-</script>
-
+<div class="wrap catalog">
+<section class="feature" aria-label="Featured cuisines">
+<img id="cover" srcset="{% static 'thumb/hero.webp' %} 770w, {% static 'food/hero.webp' %} 1440w" sizes="(max-width:620px) 100vw, 90vw" alt="" src="{% static 'food/hero.webp' %}" fetchpriority="high" width="1400" height="700">
+<div class="copy"><div class="kicker">Bengaluru picks</div>
+<h1><span>Pizza night,</span> <em>done right.</em></h1>
+<a class="btn" id="explore" href="#restaurants"><span>Explore pizza</span> {% include 'icon.html' with i='arrow' %}</a></div>
+<div class="slides">{% for group in choices %}{% if group == 'Pizza' or group == 'Burgers' or group == 'South Indian' %}{% food_image group as src %}<button aria-label="Show {{ group }}" data-group="{{ group }}" data-img="{{ src }}" aria-pressed="{% if group == 'Pizza' %}true{% else %}false{% endif %}"></button>{% endif %}{% endfor %}</div>
+</section>
+{% if preview %}<p class="muted">Preview menu · Open a restaurant to see current availability.</p>{% endif %}
+<div class="sectionbar"><h2>What are you craving?</h2><div class="arrows"><button aria-label="Previous cuisines" data-shift="-1">{% include 'icon.html' with i='arrow' %}</button><button aria-label="More cuisines" data-shift="1">{% include 'icon.html' with i='arrow' %}</button></div></div>
+<div class="strip">{% for group in choices %}<button class="plain cuisine" data-cat="{{ group }}" aria-pressed="false"><img src="{% food_image group 'thumb' %}" width="90" height="90" alt=""><span>{{ group }}</span></button>{% endfor %}</div>
+<section id="restaurants">
+<div class="sectionbar"><h2>Restaurants <span id="near">in Bengaluru</span></h2>
+<div class="sorting"><button class="chip" id="saved" aria-pressed="false">{% include 'icon.html' with i='heart' %} Saved</button><button class="chip" id="rating" aria-pressed="false">4.3+ rating</button>
+<label class="chip">{% include 'icon.html' with i='filter' %}<select id="sort" aria-label="Sort restaurants"><option value="default">Top rated</option><option value="name">Name A–Z</option></select></label></div></div>
+<div class="results" hidden><span id="resultcount" role="status"></span><button class="plain reset">Clear filters</button></div>
+<div class="places">
+{% for r in restaurants %}<article class="eatery" data-name="{{ r.name }}" data-area="{{ r.area }}" data-group="{{ r.group }}" data-rating="{{ r.rating }}" data-search="{{ r.name }} {{ r.cuisine }} {{ r.group }} {{ r.area }}">
+<a href="{% if preview %}{{ preview }}{% url 'discover' %}?name={{ r.name|urlencode }}&amp;area={{ r.area|urlencode }}{% else %}{% url 'view_menu' r.id %}{% endif %}">
+<div class="shot"><img src="{% photo r %}" alt="" width="640" height="460" loading="lazy" decoding="async"></div>
+<div class="eatname"><h3>{{ r.name }}</h3><strong>{% include 'icon.html' with i='star' %}{{ r.rating|floatformat:1 }}</strong></div>
+<p>{{ r.cuisine }} <span>·</span> {{ r.area }}</p></a>
+<button aria-label="Save {{ r.name }} in {{ r.area }}" class="save" aria-pressed="false">{% include 'icon.html' with i='heart' %}</button></article>{% endfor %}
+</div><div class="empty" hidden><h3>No restaurants match</h3><p>Try another neighbourhood or cuisine.</p><button class="btn secondary reset">View all restaurants</button></div>
+</section></div>
 {% endblock %}
+{% block scripts %}<script defer src="{% static 'js/catalog.js' %}"></script>{% endblock %}

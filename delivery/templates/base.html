@@ -1,53 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token }}">
-
-    <title>{% block title %}ByteBite{% endblock %}</title>
-
-    {% load static %}
-    <script>
-        (function () {
-            const savedTheme = localStorage.getItem("theme");
-            if (savedTheme) {
-                document.documentElement.setAttribute("data-theme", savedTheme);
-            }
-        })();
-    </script>
-    <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
+{% load static %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{% if not preview %}{{ csrf_token }}{% endif %}">
+<title>{% block title %}ByteBite · Bengaluru food guide{% endblock %}</title>
+<link rel="icon" href="{% static 'mark.svg' %}">
+<link rel="preload" href="{% static 'dm.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script>try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}</script>
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+{% block head %}{% endblock %}
+<script defer src="{% static 'js/site.js' %}"></script>
 </head>
-
-<body>
-    {% block content %}{% endblock %}
-    <button id="themeToggle" aria-label="Toggle theme">🌙</button>
-    <div id="toast" class="toast hidden"></div>
-
-    <script src="{% static 'js/theme.js' %}"></script>
-    <script src="{% static 'js/cart.js' %}"></script>
-    <script>
-        function showToast(message) {
-            const toast = document.getElementById("toast");
-            toast.textContent = message;
-            toast.classList.remove("hidden");
-            toast.classList.add("show");
-
-            setTimeout(() => {
-                toast.classList.remove("show");
-                setTimeout(() => toast.classList.add("hidden"), 300);
-            }, 2500);
-        }
-    </script>
-
-    <script src="{% static 'js/modal.js' %}"></script>
-    <script>
-  window.PAGE_NAME = "{% if request.resolver_match %}{{ request.resolver_match.url_name }}{% endif %}";
-</script>
-
-
-</body>
-</html>
+<body data-fallback="{% static 'food/healthy.webp' %}" {% if preview %}data-server="{{ preview }}"{% endif %}>
+<a href="#main" class="skip">Skip to content</a>
+<header class="mast"><div class="wrap navrow">
+<a class="brand" href="/"><img width="36" height="36" src="{% static 'mark.svg' %}" alt="">ByteBite</a>
+{% if areas %}
+<label class="place">{% include 'icon.html' with i='pin' %}<select id="area" aria-label="Neighbourhood"><option value="">Bengaluru</option>{% for a in areas %}<option>{{ a }}</option>{% endfor %}</select>{% include 'icon.html' with i='down' %}</label>
+{% endif %}
+{% block search %}{% endblock %}
+<div class="navtools">
+<button type="button" class="plain theme" aria-label="Switch colour theme">{% include 'icon.html' with i='moon' %}</button>
+{% if account %}
+<details class="usernav"><summary aria-label="Account menu">{% include 'icon.html' with i='user' %}<span>{{ account.username|truncatechars:13 }}</span></summary><div>
+<a href="{% url 'profile' %}">Profile</a><a href="{% url 'orders' %}">My orders</a>
+{% if account.is_manager %}<a href="{% url 'admin_home' %}">Manage restaurants</a>{% endif %}
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sign out</button></form></div></details>
+{% else %}<a class="login" href="{{ preview }}{% url 'signin' %}">{% include 'icon.html' with i='user' %}Sign in</a>{% endif %}
+<a class="baglink" href="{{ preview }}{% url 'view_cart' %}" aria-label="View cart">{% include 'icon.html' with i='bag' %}<span>Cart</span><b id="cart-count">{{ cart_count|default:0 }}</b></a>
+</div></div></header>
+<main id="main">
+{% for message in messages %}<div class="wrap notice" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap sitefoot"><strong>ByteBite</strong><span>Bengaluru · Demo only, no real deliveries</span><button class="plain theme" type="button">Switch theme</button></footer>
+<div id="toast" role="status" hidden></div>
+{% block scripts %}{% endblock %}
+</body></html>

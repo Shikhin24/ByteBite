@@ -1,0 +1,23 @@
+<form class="mgr-filters" method="get" role="search">
+  <input type="search" name="q" aria-label="Search" maxlength="100" value="{{ q }}"
+    placeholder="{% if restaurant %}Search dishes{% else %}Name, cuisine or area{% endif %}">
+  <select name="scope" aria-label="Filter results">
+    {% if restaurant %}
+    <option value="">All dishes</option>
+    <option value="veg" {% if scope == 'veg' %}selected{% endif %}>Veg</option>
+    <option value="nonveg" {% if scope == 'nonveg' %}selected{% endif %}>Non-veg</option>
+    {% else %}
+    <option value="">All menus</option>
+    <option value="empty" {% if scope == 'empty' %}selected{% endif %}>Empty only</option>
+    {% endif %}
+  </select>
+  {% if not restaurant %}
+  <select name="rating" aria-label="Minimum rating">
+    <option value="">All ratings</option>
+    <option value="3" {% if rating == '3' %}selected{% endif %}>3 and up</option>
+    <option value="4" {% if rating == '4' %}selected{% endif %}>4 and up</option>
+    <option value="4.5" {% if rating == '4.5' %}selected{% endif %}>4.5 and up</option>
+  </select>
+  {% endif %}
+  <button class="btn secondary">Search</button>
+</form>

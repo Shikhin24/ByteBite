@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}ByteBite · Restaurant management{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/manager.css' %}">{% endblock %}
+{% block content %}
+<section class="wrap mgr">
+  <nav aria-label="Management">
+    <a href="{% url 'admin_home' %}" {% if request.resolver_match.url_name == 'admin_home' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="{% url 'show_restaurant' %}" {% if request.resolver_match.url_name != 'admin_home' %}aria-current="page"{% endif %}>Restaurants</a>
+  </nav>
+  {% block workspace %}{% endblock %}
+</section>
+{% endblock %}

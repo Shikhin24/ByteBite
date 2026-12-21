@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}ByteBite · Account{% endblock %}
+{% block content %}<div class="wrap auth">
+<img src="{% static 'food/dosa.webp' %}" alt="Crisp dosa with a selection of chutneys">
+<section><p class="eyebrow">ByteBite / Bengaluru</p>
+<h1>{% if editing %}Your profile{% elif register %}Create account{% else %}Welcome back{% endif %}</h1>
+<p class="muted">{% if editing %}{{ account.email }}{% elif register %}Use a sample email and a unique password of 8+ characters.{% else %}Sign in to check out and see your orders.{% endif %}</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ after }}">{{ form.non_field_errors }}
+{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<button class="btn">{% if editing %}Save changes{% elif register %}Create account{% else %}Sign in{% endif %}</button>
+</form>
+{% if editing %}<a href="{% url 'orders' %}">Order history →</a>
+{% elif register %}Already registered? <a href="{% url 'signin' %}?next={{ after|urlencode }}">Sign in</a>
+{% else %}New here? <a href="{% url 'signup' %}?next={{ after|urlencode }}">Create account</a>{% endif %}
+</section></div>{% endblock %}

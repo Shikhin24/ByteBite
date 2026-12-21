@@ -1,0 +1,242 @@
+.mgr {
+  padding-block: 24px 90px;
+  overflow-wrap: anywhere;
+}
+.mgr nav {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.mgr nav a {
+  padding-block: 12px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.mgr nav a[aria-current] {
+  color: var(--ink);
+  border-bottom: 3px solid var(--red);
+}
+.mgr-top,
+.mgr-log,
+.mgr-actions,
+.mgr-pages {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mgr-top,
+.mgr-log {
+  justify-content: space-between;
+}
+.mgr-top {
+  margin-block: 36px 26px;
+  flex-wrap: wrap;
+}
+.mgr-top h1 {
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  margin: 6px 0 0;
+}
+.mgr h2 {
+  font-size: 1.32rem;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.mgr-grid,
+.mgr-metrics,
+.mgr-row,
+.mgr-filters {
+  display: grid;
+  align-items: center;
+  gap: 20px;
+}
+.mgr-grid {
+  grid-template-columns: 1.25fr 1fr;
+  align-items: start;
+}
+.mgr-metrics {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 20px;
+}
+.mgr-metrics > *,
+.mgr-grid section,
+.mgr-edit > form {
+  border: 1px solid var(--line);
+  padding: clamp(18px, 2.4vw, 32px);
+  border-radius: 22px;
+  background: var(--card);
+  min-width: 0;
+}
+.mgr-metrics > * {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+.mgr-metrics strong {
+  display: block;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1;
+  margin-top: 14px;
+  color: var(--ink);
+  letter-spacing: -0.055em;
+}
+.mgr-metrics a:hover {
+  border-color: var(--red);
+}
+.mgr-grid section + section {
+  grid-column: 2;
+}
+.mgr-grid section:first-child {
+  grid-row: span 2;
+}
+.mgr-log {
+  padding-block: 17px;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.mgr-log + .mgr-log {
+  border-top: 1px solid var(--line);
+}
+.mgr-log time,
+.mgr small,
+.mgr-row p {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin: 4px 0 0;
+}
+.mgr-log b,
+.mgr summary,
+.mgr-empty a {
+  color: var(--red);
+}
+.mgr-log b,
+.mgr-log time {
+  flex-shrink: 0;
+  max-width: 40%;
+}
+.mgr-filters {
+  grid-template-columns: minmax(150px, 380px) 135px auto auto;
+  justify-content: start;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.mgr input:not([type="checkbox"]),
+.mgr textarea,
+.mgr select {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  min-height: 46px;
+}
+.mgr-row {
+  grid-template-columns: 100px 1fr auto auto;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.mgr-row h2 {
+  font-size: 1.1rem;
+}
+.mgr-row img {
+  object-fit: cover;
+  border-radius: 14px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 100/76;
+}
+.mgr-row strong {
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+.mgr-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mgr .btn {
+  min-height: 44px;
+}
+.mgr-pages {
+  justify-content: center;
+  margin-top: 24px;
+}
+.mgr-edit {
+  max-width: 650px;
+  margin: auto;
+}
+.mgr-field {
+  margin-bottom: 18px;
+}
+.mgr-field label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.mgr input[type="checkbox"] {
+  accent-color: var(--red);
+  width: 21px;
+  height: 21px;
+}
+.mgr .errorlist {
+  list-style: none;
+  padding: 0;
+  margin: 5px 0;
+  color: var(--red);
+}
+.mgr summary {
+  cursor: pointer;
+  margin-top: 22px;
+  padding: 10px;
+}
+@media (max-width: 760px) {
+  .mgr-grid {
+    display: block;
+  }
+  .mgr-grid section {
+    margin-bottom: 16px;
+  }
+  .mgr-metrics {
+    gap: 6px;
+    font-size: clamp(0.7rem, 2.9vw, 0.9rem);
+    align-items: stretch;
+  }
+  .mgr-metrics > * {
+    padding: 16px 7px;
+    border-radius: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mgr-filters {
+    grid-template-columns: 1fr auto;
+  }
+  .mgr-filters input,
+  .mgr-filters button:last-child:nth-child(4) {
+    grid-column: span 2;
+  }
+  .mgr-row {
+    grid-template-columns: 76px 1fr;
+    gap: 12px;
+  }
+  .mgr-row strong {
+    font-size: 0.85rem;
+  }
+  .mgr-row .btn,
+  .mgr-pages .btn {
+    padding-inline: 13px;
+    font-size: 0.88rem;
+  }
+  .mgr-top {
+    margin-block: 24px 20px;
+  }
+}

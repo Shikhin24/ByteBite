@@ -1,137 +1,41 @@
-{% extends "base.html" %}
-{% block title %}Admin | Home{% endblock %}
-
-{% block content %}
-<div class="admin-layout">
-
-    <!-- HEADER -->
-    <header class="admin-header">
-        <!-- TITLE AREA -->
-        <div class="admin-title">
-            <h1>Welcome, Admin</h1>
-            <p>Manage restaurants and their menus from here.</p>
-        </div>
-
-        <div class="admin-topbar">
-            <div class="admin-links">
-                <form action="{% url 'logout' %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit" class="btn ghost">Logout</button>
-                </form>
-
-            </div>
-        </div>
-    </header>
-
-    <!-- MAIN DASHBOARD -->
-    <div class="admin-dashboard">
-
-        <!-- LEFT: MAIN CONTENT -->
-        <section class="admin-main">
-
-            <!-- STATS -->
-            <div class="admin-stats">
-                <div class="stat">
-                    <span class="stat-number">{{ restaurant_count }}</span>
-                    <span class="stat-label">Restaurants</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number">{{ menu_count }}</span>
-                    <span class="stat-label">Menu Items</span>
-                </div>
-            </div>
-
-            <!-- ACTIONS -->
-            <div class="admin-actions">
-                <a href="#" class="admin-card primary" id="openAddRestaurant">
-                    <h3>Add Restaurant</h3>
-                    <p>Create a new restaurant listing</p>
-                </a>
-
-                <a href="{% url 'show_restaurant' %}" class="admin-card">
-                    <h3>View Restaurants</h3>
-                    <p>Update, delete, or manage menus</p>
-                </a>
-            </div>
-
-        </section>
-
-        <!-- RIGHT: SIDEBAR -->
-        <aside class="admin-sidebar">
-
-            <div class="admin-panel">
-                <h4>Recent Activity</h4>
-                <ul>
-                    {% for activity in activities %}
-                    <li>
-                        {{ activity.action }}
-                        <span class="time">
-                            - {{ activity.created_at|timesince }} ago
-                        </span>
-                    </li>
-                    {% empty %}
-                    <li class="muted">No recent activity</li>
-                    {% endfor %}
-                </ul>
-
-            </div>
-        </aside>
-
-    </div>
+{% extends 'manager_base.html' %}
+{% block workspace %}
+<div class="mgr-top">
+  <div><span class="eyebrow">Manager</span><h1>Kitchen overview</h1></div>
+  <a class="btn" href="{% url 'add_restaurant' %}">Add restaurant</a>
 </div>
-
-<!-- ================= ADD RESTAURANT MODAL ================= -->
-<div class="modal-overlay" id="addRestaurantModal">
-
-    <div class="modal-card">
-        <h2 style="text-align:center;">Add Restaurant</h2>
-
-        {% if restaurant_error %}
-        <div class="form-msg error">{{ restaurant_error }}</div>
-        {% endif %}
-
-        {% if restaurant_success %}
-        <div class="form-msg success">{{ restaurant_success }}</div>
-        {% endif %}
-
-        <p class="muted" style="text-align:center;">
-            Create a new restaurant listing
-        </p>
-
-        <form action="{% url 'add_restaurant' %}" method="POST">
-            {% csrf_token %}
-
-            <label>Restaurant name</label>
-            <input type="text" name="name" required />
-
-            <label>Area</label>
-            <input type="text" name="area" required />
-
-            <label>Picture URL</label>
-            <input type="url" name="picture" required />
-
-            <label>Location (Google Maps link)</label>
-            <input type="url" name="location_url" />
-
-            <label>Cuisine</label>
-            <input type="text" name="cuisine" required />
-
-            <label>Rating</label>
-            <input type="number" step="0.1" min="0" max="5" name="rating" required />
-
-            <button type="submit">Create Restaurant</button>
-        </form>
-
+<div class="mgr-metrics">
+  <a href="{% url 'show_restaurant' %}">Restaurants<strong>{{ restaurant_count }}</strong></a>
+  <div>Dishes<strong>{{ menu_count }}</strong></div>
+  <a href="{% url 'show_restaurant' %}?scope=empty">Empty menus<strong>{{ empty_count }}</strong></a>
+</div>
+<div class="mgr-grid">
+  <section>
+    <h2>Recent changes</h2>
+    {% for activity in activities %}
+    <div class="mgr-log">
+      <span>{{ activity.action }}</span>
+      <time datetime="{{ activity.created_at|date:'c' }}">{{ activity.created_at|timesince }} ago</time>
     </div>
-
-    <script>
-        const openBtn = document.getElementById("openAddRestaurant");
-        const modal = document.getElementById("addRestaurantModal");
-
-        openBtn.addEventListener("click", (e) => {
-            e.preventDefault();
-            openModal("addRestaurantModal");
-        });
-    </script>
-
-    {% endblock %}
+    {% empty %}<p class="muted">Your first menu update will appear here.</p>{% endfor %}
+  </section>
+  <section>
+    <h2>Menus to fill</h2>
+    {% for r in empty_menus %}
+    <a class="mgr-log" href="{% url 'update_menu' r.pk %}">
+      <span><strong>{{ r.name }}</strong><small>{{ r.area }}</small></span>
+      <b>Add dish →</b>
+    </a>
+    {% empty %}<p class="muted">There are no empty menus.</p>{% endfor %}
+  </section>
+  <section>
+    <h2>Latest orders</h2>
+    {% for order in recent_orders %}
+    <div class="mgr-log">
+      <span>#{{ order.pk }} · {{ order.restaurant_name }}<small>{{ order.get_status_display }}</small></span>
+      <strong>₹{{ order.total|floatformat:2 }}</strong>
+    </div>
+    {% empty %}<p class="muted">Orders will appear here after checkout.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
