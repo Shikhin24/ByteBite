@@ -313,6 +313,17 @@ body:has(.basket-panel[open]) {
   float: right;
 }
 
+@media (max-width: 1024px) {
+  .basket {
+    padding-block: 16px 48px;
+  }
+  .basket-heading {
+    margin-bottom: 18px;
+  }
+  .basket h1 {
+    font-size: clamp(28px, 4vw, 34px);
+  }
+}
 @media (max-width: 1000px) {
   .basket-layout {
     grid-template-columns: minmax(0, 1fr);

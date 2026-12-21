@@ -53,14 +53,15 @@
       closeOpen?.();
       closeOpen = close;
       const rect = (labelled ? parent : button).getBoundingClientRect();
-      const width = Math.min(Math.max(208, rect.width), innerWidth - 24);
+      const compact = innerWidth <= 1024;
+      const width = Math.min(Math.max(compact ? 182 : 208, rect.width), innerWidth - 24);
       const above =
         innerHeight - rect.bottom < 230 && rect.top > innerHeight - rect.bottom;
       list.style.width = width + "px";
       list.style.left =
         Math.max(12, Math.min(rect.left, innerWidth - width - 12)) + "px";
       list.style.maxHeight =
-        Math.min(320, (above ? rect.top : innerHeight - rect.bottom) - 16) +
+        Math.min(compact ? 252 : 320, (above ? rect.top : innerHeight - rect.bottom) - 16) +
         "px";
       list.style.top = above ? "auto" : rect.bottom + 6 + "px";
       list.style.bottom = above ? innerHeight - rect.top + 6 + "px" : "auto";
