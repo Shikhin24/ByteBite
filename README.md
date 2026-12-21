@@ -1,197 +1,95 @@
-# 🍔 ByteBite – Full Stack Food Ordering Web Application
+# ByteBite
 
-![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-6.0-green?logo=django&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/Database-Neon_PostgreSQL-blue?logo=postgresql&logoColor=white)
-![Razorpay](https://img.shields.io/badge/Payments-Razorpay-blue?logo=razorpay&logoColor=white)
-![Render](https://img.shields.io/badge/Hosted_on-Render-purple?logo=render&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Live-success)
-![Admin Dashboard](https://img.shields.io/badge/Admin-Dashboard-blue)
-![Authentication](https://img.shields.io/badge/Auth-Custom_Login-orange)
+A Bengaluru food-ordering portfolio project. Explore restaurants without creating an account, build a cart, then sign in to simulate checkout and revisit a receipt. All prices, menus and ratings are illustrative. No real orders or deliveries are placed.
 
-🌐 **Live Website**  
-👉 https://bytebiteapp.onrender.com/
+![ByteBite storefront](docs/storefront.jpg)
 
----
+[Mobile storefront](docs/mobile.jpg) · [Mobile cart](docs/cart.jpg) · [Manager overview](docs/manager.jpg)
 
-## 📖 Project Description
+## Run the disposable demo
 
-**ByteBite** is a full-stack food ordering platform built using **Django**, designed to simulate a real-world online food delivery system.
+Use Python 3.13. Create a virtual environment and activate it, then run these commands from the repository root.
 
-The application allows:
-- Customers to browse restaurants and menus
-- Add items to a cart and checkout
-- Complete payments using **Razorpay (test mode)**
-- Admins to manage restaurants and menu items through a **custom admin dashboard**
+~~~sh
+python -m pip install -r requirements.txt
+python demo.py
+~~~
 
-This project emphasizes **clean UI**, **state handling**, **secure backend logic**, and **production deployment practices**.
+Open [the local demo](http://127.0.0.1:8018/). It starts with 40 restaurants and 160 sample dishes, using SQLite in memory. Stopping the server discards the demo database. Use a sample email, a fresh password and a fictional address. The default simulator works without Razorpay keys.
 
----
+Try a search for pizza, save a restaurant, add two dishes, and sign up from the cart. The session keeps compatible guest items. Select simulated payment and open the receipt. Favourites stay in the browser on the current origin.
 
-## 🎯 Goals of the Project
+## Application structure
 
-- Build a complete end-to-end food ordering workflow
-- Implement real-world cart and payment behavior
-- Avoid Django Admin and create a **custom admin UI**
-- Deploy a production-ready Django application
-- Handle mobile UX issues and edge cases
-- Gain hands-on experience with cloud hosting and databases
+| Area | Implementation |
+| --- | --- |
+| Discovery | Django templates, neighbourhood and cuisine filters, responsive WebP images, local DM Sans and browser favourites |
+| Accounts | Custom customer table, Django password hashes, ID-based sessions, explicit manager grants and server-side form validation |
+| Cart | Guest session or one database cart per customer, single restaurant, joined item reads and decimal prices |
+| Orders | Transactional order snapshots preserve purchase-time names and prices. Payment confirmation checks the stored order, signature, captured amount, currency and customer. Only test keys are accepted. |
+| Management | Private dashboard with paginated listings, edit forms, protected deletion, latest confirmed orders and activity history |
+| Hosting | Gunicorn, WhiteNoise, Render web service and PostgreSQL via DATABASE_URL |
 
----
+Routes live in delivery/urls.py, manager_urls.py and order_urls.py. The corresponding handlers are views.py, accounts.py, management_views.py and orders.py. App tables live in delivery/models.py. The custom manager dashboard and Django staff site use separate identities.
 
-## ✨ Core Features
+## Persistent development setup
 
-### 👤 Authentication System
-- Custom **Sign Up & Sign In**
-- Session-based authentication
-- CSRF-protected forms
-- Password strength feedback
-- Toggle password visibility
+Set SECRET_KEY to a private random value in your environment. Set DEBUG=True for local development. Leave DATABASE_URL unset for SQLite, and check the active environment and any ignored dotenv files before running commands that write data.
 
-### 🍽️ Restaurants
-- List of restaurants with:
-  - Name
-  - Cuisine tags
-  - Rating
-  - Location link
-- Responsive restaurant card layout
-- Search and filter support
+~~~sh
+python manage.py migrate
+python manage.py seed_data --dry-run
+python manage.py seed_data
+python manage.py runserver
+~~~
 
-### 📋 Menu Management
-- Menu items per restaurant
-- Veg / Non-Veg classification
-- Price, description, and image support
-- Admin-controlled CRUD operations
+Register an account through the site. To enable the custom manager dashboard, verify the account owner and run this trusted command against the intended database, substituting the exact registered email.
 
-### 🛒 Cart System
-- Add / remove items dynamically
-- Quantity increment & decrement
-- Cart total updates instantly
-- Cart state preserved during navigation
-- Cart resets after successful payment
+~~~sh
+python manage.py grant_manager owner@example.com
+~~~
 
-### 💳 Razorpay Checkout (Test Mode)
-- Order summary before payment
-- Secure Razorpay checkout
-- Payment success confirmation
-- Redirect after checkout
-- Handles double-click and reload edge cases
+Use the same command with --revoke to remove access. The manager link appears in the account menu. Existing accounts start without manager privileges. An account's display name never grants access. Provision a separate Django staff account via createsuperuser only if the built-in admin is needed.
 
-### 🧑‍💼 Custom Admin Dashboard
-- No Django Admin used
-- Separate admin layout & UI
-- Manage:
-  - Restaurants
-  - Menu items
-- Modal-based forms
-- Success & error feedback messages
----
+## Verification
 
-## 🧠 Technical Concepts Used
+~~~sh
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+~~~
 
-### Backend (Django)
-- Django views & URL routing
-- Template inheritance
-- Custom models & relationships
-- Form validation
-- CSRF protection
-- Session handling
-- Conditional rendering
+The suite exercises access control, guest cart transfer, duplicate display names, catalog changes, demo checkout, payment retries and receipt isolation. Payment API calls are mocked. A browser walkthrough covered guest discovery through order confirmation, profile registration and manager pages at 320, 390, 768 and 1440 CSS pixels.
 
-### Frontend
-- HTML5 templates
-- CSS3 with variables (theming)
-- Flexbox & CSS Grid
-- Vanilla JavaScript
-- DOM manipulation
-- Modal lifecycle handling
-- Dynamic search & filtering
+### Measured SQL statements per signed-in request
 
-### Payments
-- Razorpay SDK (Test Mode)
-- Secure checkout flow
-- Post-payment cart cleanup
-- Preventing duplicate submissions
+| Different dishes | Original cart | New cart | Original quantity edit | New quantity edit |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 12 | 3 | 8 | 7 |
+| 5 | 24 | 3 | 12 | 7 |
+| 10 | 39 | 3 | 17 | 7 |
+| 20 | 69 | 3 | 27 | 7 |
 
-### Database
-- PostgreSQL hosted on **Neon**
-- Cloud-managed, serverless database
-- Production-ready schema
+The baseline used commit e196bde. Both measurements used Django's test client and disposable SQLite databases with session reads included. The cart now reads related dishes and restaurants in one joined query. These numbers measure database round trips locally. Network latency and cold starts require separate measurements.
 
-### Deployment
-- **Render**
-- Build & start commands configured
-- Environment variables for secrets
-- Static files collection
-- Production database connection
+## Release checklist
 
----
+1. Back up the target database and rehearse migration 0022 on a copy. It changes prices to decimals, adds orders and manager permissions, and enforces one cart per customer. Duplicate cart ownership stops migration for manual review.
+2. Set DEBUG=False, SECRET_KEY and DATABASE_URL in Render. Optional RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be test credentials. Never commit credentials or grant access by display name. Check the actual Python runtime in the build logs.
+3. The existing web service tracks main. Its build command is ./build.sh and its start command is gunicorn ByteBite.wsgi:application. Builds collect versioned static assets and run migrations. Do not merge until ready for automatic deployment.
+4. Grant the verified manager account using the command above. For old demo data, preview python manage.py curate_menu --dry-run before running python manage.py curate_menu. This updates unchanged legacy sample dishes and prices, including items referenced by existing carts. It skips custom menus on conflicting names. Seeding and curation never run in the web build.
+5. Verify a guest order, manager permissions and test gateway cancellation in a staging environment. No real card details or customer data are needed.
 
-## 🗂️ Project Structure (High Level)
-```
-ByteBite/
-│
-├── ByteBite/                 # Django project config
-│   ├── urls.py
-│   └── settings.py
-│
-├── delivery/                 # Main application
-│   ├── static/
-│   │   ├── CSS/
-│   │   │   └── styles.css
-│   │   ├── images/
-│   │   │   ├── auth-bg.webp
-│   │   │   └── favicon.ico
-│   │   └── js/
-│   │       ├── auth.js
-│   │       ├── cart.js
-│   │       ├── modal.js
-│   │       └── theme.js
-│   │
-│   ├── templates/
-│   │   ├── 404.html
-│   │   ├── 500.html
-│   │   ├── admin_home.html
-│   │   ├── base.html
-│   │   ├── cart.html
-│   │   ├── customer_home.html
-│   │   ├── index.html
-│   │   ├── show_restaurants.html
-│   │   ├── update_menu.html
-│   │   └── view_menu.html
-│   │
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-```
----
+### Optional fast entry page for a sleeping Render service
 
-## 🔐 Environment Variables
+After releasing the web app, create a separate [Render Static Site](https://render.com/docs/static-sites) from the same repository and release branch. Use the following settings.
 
-The following environment variables are required:
+| Setting | Value |
+| --- | --- |
+| Build command | `pip install -r requirements.txt && python demo.py --static` |
+| Publish directory | `public` |
+| Secrets | None |
 
-```env
-SECRET_KEY=your_django_secret_key
-DEBUG=False
-DATABASE_URL=your_neon_postgres_url
-RAZORPAY_KEY_ID=your_test_key
-RAZORPAY_KEY_SECRET=your_test_secret
-```
----
-### 📈 Future Enhancements
+The static site serves a searchable sample catalog from the CDN and requests /ready/ once on a visit. It contains no production database contents. Restaurant links resolve by name and area on the Django service, with a fallback to the current listing. Use the static URL on a resume. The Django service can still be starting when someone opens a menu immediately. The original web service URL still has [Render's idle-start behaviour](https://render.com/docs/free). Change the destination in demo.py if the web service hostname changes.
 
-- Order history per user
-- Email confirmations
-- Image uploads instead of image URLs
-- Pagination & performance tuning
-- Razorpay webhook verification
-- Role-based admin permissions
-
----
-
-### 👨‍💻 Author
-
-**Shikhin R Gowda**
-Full-Stack Developer
-
-This project was built as a learning-focused yet production-deployed application, showcasing real-world full-stack development skills.
+Food photography sources are listed in [FOOD-CREDITS.txt](FOOD-CREDITS.txt) under the [Unsplash license](https://unsplash.com/license). DM Sans is distributed with its [font license](delivery/static/DM-LICENSE.txt).

@@ -53,9 +53,18 @@ if __name__ == "__main__":
     if "--static" in sys.argv:
         build_preview()
     else:
-        from django.core.management import call_command
+        # Serve in a single thread so the temporary database lives for the whole session.
+        from wsgiref.simple_server import make_server, WSGIServer
+        from django.contrib.staticfiles.handlers import StaticFilesHandler
+        from django.core.wsgi import get_wsgi_application
 
-        # In-memory SQLite requires a single process and thread.
-        call_command(
-            "runserver", "127.0.0.1:8018", use_reloader=False, use_threading=False
-        )
+        class PreviewServer(WSGIServer):
+            # Allow concurrent browser requests for all assets to queue on Windows.
+            request_queue_size = 128
+
+        with make_server(
+            "127.0.0.1", 8018, StaticFilesHandler(get_wsgi_application()),
+            server_class=PreviewServer,
+        ) as server:
+            print("ByteBite demo at http://127.0.0.1:8018/ (Ctrl+C to stop)", flush=True)
+            server.serve_forever()
