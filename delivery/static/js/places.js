@@ -29,8 +29,10 @@
     const image = new Image();
     image.src = photo.getURI({ maxWidth: 800 });
     await image.decode();
-    const credit = container.querySelector(".photo-credit");
-    credit.textContent = "Google Maps";
+    const credit = document.getElementById(`credit-${container.dataset.venue}`);
+    if (!credit) return;
+    const name = container.closest("article")?.dataset.name || document.querySelector("h1")?.textContent;
+    credit.textContent = name ? name + " · Google Maps" : "Google Maps";
     for (const author of photo.authorAttributions || []) {
       const link = document.createElement("a");
       link.textContent = author.displayName;

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}ByteBite · Account{% endblock %}
 {% block content %}<div class="wrap auth">
-<img src="{% static 'food/dosa.webp' %}" alt="Crisp dosa with a selection of chutneys">
+<img src="{% static 'food/pav-bhaji.webp' %}" alt="Golden pav with butter-topped bhaji, coriander and lime" width="960" height="1320">
 <section><p class="eyebrow">ByteBite / Bengaluru</p>
 <h1>{% if editing %}Your profile{% elif register %}Create account{% else %}Welcome back{% endif %}</h1>
 <p class="muted">{% if editing %}{{ account.email }}{% elif register %}Use a sample email and a unique password of 8+ characters.{% else %}Sign in to check out and see your orders.{% endif %}</p>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% load static food %}
+{% block photo_credits %}{% include 'photo_credit.html' with venue=restaurant %}{% endblock %}
 {% block title %}{{ restaurant.name }} · ByteBite{% endblock %}
 {% block content %}<div class="wrap menuview">
 <a class="return" href="{% url 'index' %}#restaurants">← Restaurants</a>

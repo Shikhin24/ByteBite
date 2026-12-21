@@ -3,6 +3,7 @@ burger https://images.unsplash.com/photo-1790010381881-f081fa7eab1e
 burger2 https://images.unsplash.com/photo-1520072959219-c595dc870360
 chicken https://images.unsplash.com/photo-1562967914-608f82629710
 curry https://images.unsplash.com/photo-1585937421612-70a008356fbe
+pav-bhaji https://images.unsplash.com/photo-1606491956689-2ea866880c84
 dosa https://images.unsplash.com/photo-1668236543090-82eba5ee5976
 grill https://images.unsplash.com/photo-1755438538504-97119f066871
 healthy https://images.unsplash.com/photo-1512621776951-a57141f2eefd

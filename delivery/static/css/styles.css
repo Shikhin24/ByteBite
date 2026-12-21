@@ -26,6 +26,33 @@
   --green: #70d4a1;
   color-scheme: dark;
 }
+@media (forced-colors: none) {
+  :root {
+    --scroll-thumb: color-mix(in srgb, var(--red) 72%, var(--muted));
+    scrollbar-color: var(--scroll-thumb) var(--paper);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    :root {
+      scrollbar-color: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 13px;
+      height: 13px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--paper);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      background-clip: padding-box;
+      border: 3px solid transparent;
+      border-radius: 100px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--red);
+    }
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -1051,26 +1078,14 @@ button:disabled,
   width: 100%;
   object-fit: cover;
 }
-.photo-credit {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  background: #15100fdb;
-  color: white;
-  font:
-    500 12px/1.4 Arial,
-    sans-serif;
-  padding: 5px 12px;
+.sitefoot .photo-credit {
+  flex-basis: 100%;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
-.photo-credit a,
-.restaurant-head .photo-credit a {
-  display: inline;
-  color: white;
+.photo-credit a {
+  color: inherit;
   text-decoration: underline;
-  font-weight: 400;
 }
 #pick {
   background: var(--wash);

@@ -68,6 +68,40 @@ class PhotoTests(TestCase):
         r.delete()
         self.assertFalse(CatalogPhoto.objects.exists())
 
+    def test_new_restaurant_and_dishes_keep_credits_outside_photos(self):
+        from .templatetags.food import VENUES
+
+        def picture(source):
+            if source == "upload":
+                return {"photo_source": source, "photo_file": sample()}
+            return {"photo_source": source, "picture": VENUES["vidyarthi bhavan"]}
+
+        for source in ("upload", "url"):
+            name = f"Kitchen {source}"
+            response = self.client.post(
+                reverse("add_restaurant"), {**self.data, "name": name, **picture(source)}
+            )
+            self.assertEqual(response.status_code, 302)
+            restaurant = Restaurant.objects.get(name=name)
+            response = self.client.post(
+                reverse("update_menu", args=[restaurant.pk]),
+                dict(name="Dosa", description="Plain", price=80, **picture(source)),
+            )
+            self.assertEqual(response.status_code, 302)
+            dish = restaurant.items.get()
+            menu = reverse("view_menu", args=[restaurant.pk])
+            for path in ("/", menu):
+                page = self.client.get(path)
+                self.assertEqual(page.status_code, 200)
+                main, footer = page.content.decode().split("<footer", 1)
+                self.assertIn(restaurant.picture, main)
+                if path == menu:
+                    self.assertIn(dish.picture, main)
+                self.assertNotIn("photo-credit", main)
+                self.assertNotIn("Brand photo", main)
+                if source == "url":
+                    self.assertIn("Sarvagnya", footer)
+
     def test_invalid_inputs(self):
         for data in [
             dict(photo_source="url", picture="https://maps.app.goo.gl/test"),

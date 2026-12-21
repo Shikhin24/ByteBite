@@ -38,7 +38,7 @@
     if (!img.dataset.failed) {
       img.dataset.failed = 1;
       img.src = img.dataset.fallback || document.body.dataset.fallback;
-      const credit = img.parentElement?.querySelector(".photo-credit");
+      const credit = document.getElementById(`credit-${img.parentElement?.dataset.venue}`);
       if (credit) credit.hidden = true;
     }
   };

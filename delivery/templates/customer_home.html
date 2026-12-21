@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% load static food %}
 
+{% block photo_credits %}{% for venue in restaurants %}{% include 'photo_credit.html' %}{% endfor %}{% endblock %}
 {% block search %}<label class="find">{% include 'icon.html' with i='search' %}<input type="search" id="q" placeholder="Search restaurants or cuisines" aria-label="Search restaurants or cuisines"></label>{% endblock %}
 {% block content %}
 <div class="wrap catalog">

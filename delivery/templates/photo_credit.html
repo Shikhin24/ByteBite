@@ -1,0 +1,8 @@
+{% load food %}{% photo venue as shown %}
+{% if 'VidyarthiBhavanEntrance' in shown %}
+  <small class="photo-credit" id="credit-{{ venue.pk }}">{{ venue.name }} photo by <a href="https://commons.wikimedia.org/wiki/File:VidyarthiBhavanEntrance.jpg" target="_blank" rel="noopener">Sarvagnya</a> · <a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a></small>
+{% elif 'SriSagara' in shown %}
+  <small class="photo-credit" id="credit-{{ venue.pk }}">{{ venue.name }} photo by Mallikarjunasj · CC0</small>
+{% elif maps_browser_key %}
+  <small class="photo-credit" id="credit-{{ venue.pk }}" hidden></small>
+{% endif %}

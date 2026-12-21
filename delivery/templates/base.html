@@ -35,7 +35,9 @@
 {% for message in messages %}<div class="wrap notice" role="status">{{ message }}</div>{% endfor %}
 {% block content %}{% endblock %}
 </main>
-<footer class="wrap sitefoot"><strong>ByteBite</strong><span>Bengaluru · Demo only, no real deliveries</span><button class="plain theme" type="button">Switch theme</button></footer>
+<footer class="wrap sitefoot"><strong>ByteBite</strong><span>Bengaluru · Demo only, no real deliveries</span><button class="plain theme" type="button">Switch theme</button>
+{% block photo_credits %}{% endblock %}
+</footer>
 <div id="toast" role="status" hidden></div>
 {% if maps_browser_key and not preview %}<script defer src="{% static 'js/places.js' %}" data-key="{{ maps_browser_key }}"></script>{% endif %}
 {% block scripts %}{% endblock %}
