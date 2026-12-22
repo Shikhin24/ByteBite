@@ -71,3 +71,44 @@ class DemoMenuTests(TestCase):
         item.save()
         self.assertIn("Upgraded 0", self.run_command("curate_menu"))
         self.assertEqual(Item.objects.count(), 1)
+
+    def test_merge_preserves_real_menu_and_is_repeatable(self):
+        item = self.legacy()
+        restaurant = item.restaurant
+        restaurant.picture = "https://example.org/original.jpg"
+        restaurant.save()
+        custom = restaurant.items.create(
+            name=" Smoky CHICKEN Pizza! ", price=175, description="Original"
+        )
+        self.run_command("merge_catalog")
+        self.assertEqual(Restaurant.objects.count(), 1)
+        self.assertEqual(Item.objects.count(), 2)
+        self.run_command("merge_catalog", apply=True)
+        item.refresh_from_db()
+        custom.refresh_from_db()
+        restaurant.refresh_from_db()
+        self.assertEqual(restaurant.picture, "https://example.org/original.jpg")
+        self.assertEqual(custom.price, 175)
+        self.assertEqual(item.name, "Olive & mushroom pizza")
+        self.assertEqual(restaurant.items.count(), 4)
+        self.assertIn(
+            "0 new restaurants, 0 new dishes, 0 seed placeholders",
+            self.run_command("merge_catalog", apply=True),
+        )
+
+    def test_merge_keeps_saved_placeholder_and_original_locations(self):
+        from .models import Cart, CartItem, User
+
+        item = self.legacy()
+        cart = Cart.objects.create(
+            customer=User.objects.create(email="test@example.org"),
+            restaurant=item.restaurant,
+        )
+        CartItem.objects.create(cart=cart, item=item)
+        original = Restaurant.objects.create(
+            name="Burger King", area="Gandhi Bazaar", cuisine="Burgers", rating=4
+        )
+        self.run_command("merge_catalog", apply=True)
+        self.assertEqual(cart.cart_items.get().item.name, "Special Dish")
+        self.assertEqual(Restaurant.objects.filter(name="Burger King").count(), 1)
+        self.assertEqual(original.items.count(), 4)
