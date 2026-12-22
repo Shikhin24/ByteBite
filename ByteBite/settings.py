@@ -155,6 +155,9 @@ if os.getenv("RENDER") or os.getenv("BYTEBITE_MANIFEST"):
     }
 
 if os.getenv("RENDER"):
+    DEBUG = False
+    if not SECRET_KEY or SECRET_KEY == "unsafe-dev-key":
+        raise RuntimeError("Set SECRET_KEY on Render.")
     if not DATABASE_URL:
         raise RuntimeError("Set DATABASE_URL for persistent storage on Render.")
     SESSION_COOKIE_SECURE = True

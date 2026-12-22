@@ -26,6 +26,17 @@ class BasketTests(TestCase):
         session["customer_id"] = self.customer.pk
         session.save()
 
+    def test_cart_advertises_only_configured_test_checkout(self):
+        for key, secret, enabled in (
+            ("rzp_test_placeholder", "placeholder", True),
+            ("rzp_live_placeholder", "placeholder", False),
+            ("rzp_test_placeholder", "", False),
+        ):
+            with self.settings(RAZORPAY_KEY_ID=key, RAZORPAY_KEY_SECRET=secret):
+                page = self.client.get("/cart/")
+                self.assertEqual(b"Razorpay test checkout" in page.content, enabled)
+                self.assertNotContains(page, "placeholder")
+
     def test_guest_merges_on_registration(self):
         self.assertEqual(self.client.post(self.add).json()["quantity"], 1)
         self.assertEqual(self.client.post("/checkout/", self.body).status_code, 401)

@@ -93,7 +93,7 @@
   <section class="basket-empty">
     {% include 'icon.html' with i='cart' %}
     <h1>Your cart is empty</h1>
-    <p class="muted">Find a restaurant and add your first dish.</p>
+    <p class="muted">Add a dish to try {% if razorpay_key %}Razorpay test checkout or {% endif %}a simulated order.</p>
     <a class="btn" href="{% url 'index' %}">Explore restaurants {% include 'icon.html' with i='arrow' %}</a>
   </section>
   {% endif %}
