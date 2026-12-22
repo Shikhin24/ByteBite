@@ -13,7 +13,7 @@
     {{ form.photo_file }}<small>JPEG, PNG or WebP · Up to 5 MB and 16 MP</small>{{ form.photo_file.errors }}
   </div>
   <div class="mgr-field" data-mode="url">
-    {{ form.picture.label_tag }}{{ form.picture }}<small>Paste a direct image address, not a listing page.</small>{{ form.picture.errors }}
+    {{ form.picture.label_tag }}{{ form.picture }}<small>Paste an image address or the full browser URL of an open Google Maps photo. Short share links won’t work.</small>{{ form.picture.errors }}
   </div>
   <div class="photo-stage" {% if form.original_photo %}data-current="{% photo form.instance %}"{% endif %}>
     <img hidden alt="Photo preview" referrerpolicy="no-referrer">

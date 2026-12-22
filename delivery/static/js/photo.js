@@ -6,6 +6,19 @@
   const file = picker.querySelector("[type=file]");
   const url = picker.querySelector("[type=url]");
   let objectURL, timer;
+  // Mirror photo_address() for a preview without a server round trip.
+  function photoAddress(value) {
+    const parsed = new URL(value);
+    if (!["maps.app.goo.gl", "goo.gl", "google.com", "www.google.com", "maps.google.com"].includes(parsed.hostname))
+      return value;
+    for (const [, encoded] of parsed.pathname.matchAll(/!6s([^!]+)/g)) {
+      const match = decodeURIComponent(encoded).match(
+        /^(https:\/\/lh[1-6]\.googleusercontent\.com\/(?:gps-cs-s|p|gps-proxy)\/[\w-]+)(?:=[a-zA-Z0-9_-]+)?$/,
+      );
+      if (match) return match[1] + "=w960-h720-k-no";
+    }
+    return "";
+  }
   const notify = (text) => {
     status.textContent = text;
     status.hidden = !text;
@@ -18,6 +31,8 @@
       panel.querySelector("input").disabled = panel.hidden;
     });
     clearTimeout(timer);
+    url.setCustomValidity("");
+    img.onload = img.onerror = null;
     if (objectURL) URL.revokeObjectURL(objectURL);
     img.removeAttribute("src");
     let src = stage.dataset.current;
@@ -34,6 +49,16 @@
       src = url.value.trim();
       if (!src.startsWith("https://") || !url.validity.valid)
         return notify("Paste an HTTPS image address to preview it.");
+      try {
+        src = photoAddress(src);
+      } catch {
+        src = "";
+      }
+      if (!src) {
+        const message = "Open a photo in Google Maps and copy its full browser URL, or upload an image.";
+        url.setCustomValidity(message);
+        return notify(message);
+      }
     }
     if (!src) return;
     notify("Loading preview…");

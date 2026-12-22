@@ -1,9 +1,11 @@
 from io import BytesIO
+
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from PIL import Image
-from .models import User, Restaurant, CatalogPhoto
+
+from .models import CatalogPhoto, Restaurant, User
 
 
 def sample():
@@ -79,7 +81,8 @@ class PhotoTests(TestCase):
         for source in ("upload", "url"):
             name = f"Kitchen {source}"
             response = self.client.post(
-                reverse("add_restaurant"), {**self.data, "name": name, **picture(source)}
+                reverse("add_restaurant"),
+                {**self.data, "name": name, **picture(source)},
             )
             self.assertEqual(response.status_code, 302)
             restaurant = Restaurant.objects.get(name=name)
@@ -105,8 +108,35 @@ class PhotoTests(TestCase):
                 if source == "url":
                     self.assertIn("Sarvagnya", credits)
 
+    def test_maps_photo_extracted_for_restaurants_and_dishes(self):
+        for folder in ("gps-cs-s", "p"):
+            url = (
+                "https://www.google.com/maps/place/Example/data=!3m6!1sABC"
+                f"!6shttps:%2F%2Flh3.googleusercontent.com%2F{folder}%2Fabc-123%3Dw203-h152-k-no!7i3264"
+            )
+            photo = {"photo_source": "url", "picture": url}
+            response = self.client.post(
+                reverse("add_restaurant"), {**self.data, **photo, "area": folder}
+            )
+            self.assertEqual(response.status_code, 302)
+            restaurant = Restaurant.objects.get(area=folder)
+            self.assertEqual(
+                restaurant.picture,
+                f"https://lh3.googleusercontent.com/{folder}/abc-123=w960-h720-k-no",
+            )
+            self.client.post(
+                reverse("update_menu", args=[restaurant.pk]),
+                dict(name="Dosa", description="Plain", price=80, **photo),
+            )
+            self.assertEqual(restaurant.items.get().picture, restaurant.picture)
+
     def test_invalid_inputs(self):
         for data in [
+            dict(photo_source="url", picture="https://www.google.com/maps/place/Cafe"),
+            dict(
+                photo_source="url",
+                picture="https://www.google.com/maps/!6shttps://example.org/p/test",
+            ),
             dict(photo_source="url", picture="https://maps.app.goo.gl/test"),
             dict(
                 photo_source="upload",

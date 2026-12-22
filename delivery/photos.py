@@ -1,7 +1,8 @@
 """Catalog photo inputs and cacheable, normalized uploads."""
 
+import re
 from io import BytesIO
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from django import forms
 from django.core.validators import URLValidator
@@ -12,6 +13,31 @@ from django.views.decorators.http import require_safe
 from PIL import Image, ImageOps
 
 from .models import CatalogPhoto, Restaurant
+
+
+def photo_address(url):
+    """Extract only explicit Google-hosted photo URLs. Never fetch a listing."""
+    parts = urlsplit(url)
+    if parts.hostname not in {
+        "maps.app.goo.gl",
+        "goo.gl",
+        "google.com",
+        "www.google.com",
+        "maps.google.com",
+    }:
+        return url
+    for embedded in re.findall(r"!6s([^!]+)", parts.path):
+        match = re.fullmatch(
+            r"(https://lh[1-6]\.googleusercontent\.com/(?:gps-cs-s|p|gps-proxy)/[\w-]+)"
+            r"(?:=[a-zA-Z0-9_-]+)?",
+            unquote(embedded),
+            re.ASCII,
+        )
+        if match:
+            return match[1] + "=w960-h720-k-no"
+    raise forms.ValidationError(
+        "Open a photo in Google Maps and copy its full browser URL, or upload an image."
+    )
 
 
 def encode_photo(file):
@@ -39,7 +65,7 @@ class PhotoForm(forms.ModelForm):
         choices=[("keep", "Keep current"), ("upload", "Upload"), ("url", "Image link")],
     )
     picture = forms.URLField(
-        label="Direct image URL",
+        label="Image or Google Maps photo URL",
         required=False,
         max_length=2048,
         validators=[URLValidator(schemes=["https"])],
@@ -84,17 +110,11 @@ class PhotoForm(forms.ModelForm):
             if not url:
                 if "picture" not in self.errors:
                     self.add_error("picture", "Paste an HTTPS image link.")
-            elif urlsplit(url).hostname in {
-                "maps.app.goo.gl",
-                "maps.google.com",
-                "www.google.com",
-                "google.com",
-                "goo.gl",
-            }:
-                self.add_error(
-                    "picture",
-                    "Use the image address here. Put the Maps share link in the map field.",
-                )
+            else:
+                try:
+                    data["picture"] = photo_address(url)
+                except forms.ValidationError as error:
+                    self.add_error("picture", error)
         elif not self.original_photo:
             self.add_error("photo_source", "Upload a photo or paste its image link.")
         return data
