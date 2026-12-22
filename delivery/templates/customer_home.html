@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load static food %}
 
 {% block photo_credits %}{% for venue in restaurants %}{% include 'photo_credit.html' %}{% endfor %}{% endblock %}
-{% block search %}<label class="find">{% include 'icon.html' with i='search' %}<input type="search" id="q" placeholder="Search restaurants or cuisines" aria-label="Search restaurants or cuisines"></label>{% endblock %}
+{% block search %}<label class="find">{% include 'icon.html' with i='search' %}<input type="search" id="q" placeholder="Search dishes, restaurants or cuisines" aria-label="Search dishes, restaurants or cuisines"></label>{% endblock %}
 {% block content %}
 <div class="wrap catalog">
 <section class="feature" aria-label="Featured cuisines">
@@ -21,14 +21,14 @@
 <div class="results" hidden><span id="resultcount" role="status"></span><button class="plain reset">Clear filters</button></div>
 <p class="catalog-note muted">Photos may show another branch or a sample dish.</p>
 <div class="places">
-{% for r in restaurants %}<article class="eatery" data-name="{{ r.name }}" data-area="{{ r.area }}" data-group="{{ r.group }}" data-rating="{{ r.rating }}" data-search="{{ r.name }} {{ r.cuisine }} {{ r.group }} {{ r.area }}">
+{% for r in restaurants %}<article class="eatery" data-id="{{ r.pk }}" data-name="{{ r.name }}" data-area="{{ r.area }}" data-group="{{ r.group }}" data-rating="{{ r.rating }}" data-search="{{ r.name }} {{ r.cuisine }} {{ r.group }} {{ r.area }}">
 {% include 'venue.html' with venue=r style='shot' %}
 <a class="venue-link" href="{% if preview %}{{ preview }}{% url 'discover' %}?name={{ r.name|urlencode }}&amp;area={{ r.area|urlencode }}{% else %}{% url 'view_menu' r.id %}{% endif %}">
 
 <div class="eatname"><h3>{{ r.name }}</h3><strong>{% include 'icon.html' with i='star' %}{{ r.rating|floatformat:1 }}</strong></div>
 </a><p>{{ r.cuisine }} <span>·</span> <a class="map-link" href="{% map_url r %}" target="_blank" rel="noopener noreferrer" aria-label="View {{ r.name }} in {{ r.area }} on Google Maps">{{ r.area }} ↗</a></p>
 <button aria-label="Save {{ r.name }} in {{ r.area }}" class="save" aria-pressed="false">{% include 'icon.html' with i='heart' %}</button></article>{% endfor %}
-</div><div class="empty" hidden><h3>No restaurants match</h3><p>Try another neighbourhood or cuisine.</p><button class="btn secondary reset">View all restaurants</button></div>
+</div><div class="empty" hidden><h3>No matches found</h3><p>Try another dish, restaurant or cuisine.</p><button class="btn secondary reset">View all restaurants</button></div>
 </section></div>
 <dialog id="pick-dialog" aria-labelledby="picked-name">
   <button class="plain dismiss" aria-label="Close suggestion">×</button>
@@ -40,4 +40,4 @@
   </div>
 </dialog>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/catalog.js' %}"></script>{% endblock %}
+{% block scripts %}{{ menus|json_script:"menu-index" }}<script defer src="{% static 'js/catalog.js' %}"></script>{% endblock %}

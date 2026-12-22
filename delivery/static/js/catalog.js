@@ -9,23 +9,56 @@
     saved = one("#saved"),
     rating = one("#rating");
   if (!area) return;
+  const menus = JSON.parse(one("#menu-index").textContent);
+  const normalize = (value) => value.toLowerCase().replace(/['’]/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  const prices = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+  const searchIndex = cards.map((card) => {
+    const results = document.createElement("div");
+    results.className = "dish-matches";
+    card.append(results);
+    const dishes = menus[card.dataset.id].map(([id, name, price]) => ({
+      id, name, price, text: normalize(name),
+    }));
+    return { card, results, dishes, text: normalize(card.dataset.search) };
+  });
+
+  function dishLink(card, dish) {
+    const link = document.createElement("a");
+    const url = new URL(card.querySelector(".venue-link").href);
+    if (document.body.dataset.server) url.searchParams.set("dish", dish.name);
+    else url.hash = "dish-" + dish.id;
+    link.href = url.href;
+    const price = document.createElement("strong");
+    price.textContent = "₹" + prices.format(dish.price);
+    link.append(dish.name, price);
+    return link;
+  }
   let cuisine = "",
     favourites = new Set();
   try {
     favourites = new Set(JSON.parse(localStorage.bytebiteSaved || "[]"));
   } catch {}
   function filter() {
-    const q = search.value.trim().toLowerCase();
+    const q = normalize(search.value);
+    const words = q ? q.split(" ") : [];
     one(".catalog").classList.toggle("searching", Boolean(q || area.value));
     let count = 0;
-    cards.forEach((card) => {
+    let dishCount = 0;
+    searchIndex.forEach(({card, results, dishes, text}) => {
       const c = card.dataset;
-      card.hidden =
-        !c.search.toLowerCase().includes(q) ||
+      const excluded =
         (area.value && area.value !== c.area) ||
         (cuisine && cuisine !== c.group) ||
         (pressed(rating) && Number(c.rating) < 4.3) ||
         (pressed(saved) && !pressed(card.querySelector(".save")));
+      const matches = !q || excluded ? [] : dishes.filter((dish) =>
+        words.some(word => dish.text.includes(word)) &&
+        words.every(word => dish.text.includes(word) || text.includes(word))
+      );
+      results.replaceChildren(...matches.map(dish => dishLink(card, dish)));
+      dishCount += matches.length;
+      card.hidden = excluded || (!matches.length && !words.every(word => text.includes(word)));
       if (!card.hidden) count++;
     });
     one(".results").hidden = !(
@@ -39,6 +72,7 @@
     one("#resultcount").textContent =
       count +
       (count === 1 ? " restaurant" : " restaurants") +
+      (dishCount ? " · " + dishCount + (dishCount === 1 ? " dish" : " dishes") : "") +
       (cuisine ? " · " + cuisine : "");
     one(".empty").hidden = count > 0;
     one("#pick").disabled = !count;
@@ -264,5 +298,37 @@
     cuisine = slides[index]?.dataset.group || "";
     filter();
   };
+  // Keep searches in this tab, including on a browser Back navigation.
+  function rememberSearch(event) {
+    if (!event.target.closest(".venue-link, .dish-matches a, .picked-info a")) return;
+    const state = {
+      q: search.value, area: area.value, cuisine, sort: one("#sort").value,
+      saved: pressed(saved), rating: pressed(rating),
+    };
+    try {
+      history.replaceState({ ...history.state, catalog: state }, "");
+      sessionStorage.bytebiteSearch = JSON.stringify(state);
+    } catch {}
+  }
+  document.addEventListener("click", rememberSearch);
+  let state = history.state?.catalog;
+  if (location.hash === "#restaurants") {
+    try {
+      state ??= JSON.parse(sessionStorage.bytebiteSearch || "null");
+      sessionStorage.removeItem("bytebiteSearch");
+    } catch {}
+  }
+  if (state) {
+    search.value = state.q;
+    cuisine = all(".cuisine").some(b => b.dataset.cat === state.cuisine) ? state.cuisine : "";
+    toggle(saved, state.saved);
+    toggle(rating, state.rating);
+    for (const select of [area, one("#sort")]) {
+      select.value = state[select.id];
+      if (select.selectedIndex < 0) select.selectedIndex = 0;
+      select.dispatchEvent(new Event("change"));
+    }
+    history.replaceState({ ...history.state, catalog: null }, "");
+  }
   filter();
 })();

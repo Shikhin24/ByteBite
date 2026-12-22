@@ -22,6 +22,26 @@ class StorefrontTests(TestCase):
             },
         )
 
+    def test_search_index_includes_each_menu_without_duplicating_cards(self):
+        empty = Restaurant.objects.create(
+            name="New Kitchen", area="East", rating=4, cuisine="Indian"
+        )
+        dish = Item.objects.create(
+            restaurant=self.restaurant, name="Cheese & chilli </script>", price="90.50"
+        )
+        with self.assertNumQueries(1):
+            page = self.client.get("/")
+        self.assertContains(page, 'class="eatery"', count=2)
+        self.assertEqual(page.context["menus"][empty.pk], [])
+        self.assertEqual(len(page.context["menus"][self.restaurant.pk]), 2)
+        self.assertContains(page, r"Cheese \u0026 chilli \u003C/script\u003E")
+        menu = f"/restaurant/{self.restaurant.pk}/view_menu/"
+        self.assertContains(self.client.get(menu), f'id="dish-{dish.pk}"')
+        preview = self.client.get(
+            "/discover/", {"name": "Kitchen", "area": "South", "dish": dish.name}
+        )
+        self.assertEqual(preview.url, f"{menu}#dish-{dish.pk}")
+
     def test_guest_and_account(self):
         with self.assertNumQueries(1):
             self.assertContains(self.client.get("/"), "Kitchen")

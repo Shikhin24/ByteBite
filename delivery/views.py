@@ -1,6 +1,8 @@
 from django.conf import settings
+from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
@@ -20,7 +22,14 @@ def discover(request):
     match = Restaurant.objects.filter(
         name=request.GET.get("name"), area=request.GET.get("area")
     ).first()
-    return redirect("view_menu", match.pk) if match else redirect("index")
+    if not match:
+        return redirect("index")
+    dish = request.GET.get("dish")
+    if dish:
+        item = match.items.filter(name=dish).first()
+        if item:
+            return redirect(reverse("view_menu", args=[match.pk], fragment=f"dish-{item.pk}"))
+    return redirect("view_menu", match.pk)
 
 
 @never_cache
@@ -30,9 +39,19 @@ def index(request):
 
 
 def catalog():
-    restaurants = list(Restaurant.objects.order_by("-rating", "id"))
-    for r in restaurants:
-        r.group = category(r)
+    # One database round trip, including restaurants with an empty menu.
+    rows = Restaurant.objects.annotate(
+        dish_id=F("items__id"), dish_name=F("items__name"), dish_price=F("items__price")
+    ).order_by("-rating", "id", "items__id")
+    restaurants = []
+    menus = {}
+    for r in rows:
+        if r.pk not in menus:
+            r.group = category(r)
+            restaurants.append(r)
+            menus[r.pk] = []
+        if r.dish_id is not None:
+            menus[r.pk].append((r.dish_id, r.dish_name, r.dish_price))
     groups = {r.group for r in restaurants}
     choices = [
         g
@@ -52,6 +71,7 @@ def catalog():
     ]
     return {
         "restaurants": restaurants,
+        "menus": menus,
         "maps_browser_key": settings.MAPS_BROWSER_KEY,
         "choices": choices,
         "areas": sorted({r.area for r in restaurants}),

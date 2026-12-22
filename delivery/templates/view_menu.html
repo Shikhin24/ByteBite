@@ -9,7 +9,7 @@
 <a href="{% map_url restaurant %}" rel="noopener noreferrer" target="_blank">View on Google Maps ↗</a></div></section>
 <div class="sectionbar"><h2>Menu</h2><div class="sorting"><label class="find">{% include 'icon.html' with i='search' %}<input type="search" id="dish-search" placeholder="Search this menu" aria-label="Search menu"></label><select class="chip" id="diet" aria-label="Diet"><option value="">All dishes</option><option value="veg">Veg</option><option value="meat">Non-veg</option></select></div></div>
 <div class="dishes">{% for item in items %}
-<article class="dish" data-diet="{{ item.nonVeg|yesno:'meat,veg' }}" data-name="{{ item.name|lower }} {{ item.description|lower }}">
+<article id="dish-{{ item.pk }}" class="dish" data-diet="{{ item.nonVeg|yesno:'meat,veg' }}" data-name="{{ item.name|lower }} {{ item.description|lower }}">
 <div><span class="diet{% if item.nonVeg %} meat{% endif %}" role="img" aria-label="{{ item.nonVeg|yesno:'Non-vegetarian,Vegetarian' }}"></span>
 <h3>{{ item.name }}</h3><b>₹{{ item.price|floatformat:"-2" }}</b><p class="muted">{{ item.description }}</p></div>
 <div class="platter"><img src="{% photo item %}" loading="lazy" alt="">

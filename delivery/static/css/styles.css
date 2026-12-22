@@ -1470,3 +1470,32 @@ button:disabled,
   font-size: 13px;
   margin: -6px 0 15px;
 }
+
+.dish-matches a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.dish-matches a:first-child {
+  margin-top: 10px;
+}
+.dish-matches strong {
+  white-space: nowrap;
+}
+.dish-matches a:is(:hover, :focus-visible) {
+  color: var(--red);
+}
+.dish:target {
+  scroll-margin-block: 20vh;
+  background: color-mix(in srgb, var(--red) 7%, transparent);
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
