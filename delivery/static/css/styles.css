@@ -1218,6 +1218,8 @@ button:disabled,
 }
 .picked-photo .shot {
   border-radius: 0;
+  background-position: center;
+  background-size: cover;
 }
 .dismiss {
   position: absolute;

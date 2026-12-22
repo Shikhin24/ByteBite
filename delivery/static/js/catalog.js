@@ -143,7 +143,13 @@
     if (!card) return;
     lastPick = card;
     const photo = card.querySelector(".shot").cloneNode(true);
-    photo.querySelector("img").loading = "eager";
+    const image = photo.querySelector("img");
+    image.loading = "eager";
+    image.fetchPriority = "high";
+    // Keep a local dish visible while a remote restaurant photo loads.
+    if (image.dataset.fallback && new URL(image.src).origin !== location.origin) {
+      photo.style.backgroundImage = `url("${image.dataset.fallback}")`;
+    }
     one(".picked-photo").replaceChildren(photo);
     one("#picked-name").textContent = card.dataset.name;
     one("#picked-details").textContent =

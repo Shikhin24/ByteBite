@@ -259,6 +259,8 @@ body:has(.basket-panel[open]) {
 }
 .basket-empty > svg,
 .basket-complete > div svg {
+  display: block;
+  margin-inline: auto;
   width: 52px;
   height: 52px;
   color: var(--red);
@@ -314,8 +316,7 @@ body:has(.basket-panel[open]) {
 }
 
 .basket-complete > div svg {
-  margin: 0 auto 10px;
-  display: block;
+  margin-bottom: 10px;
   width: 40px;
   height: 40px;
 }

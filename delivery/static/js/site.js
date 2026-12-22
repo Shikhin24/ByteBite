@@ -58,11 +58,18 @@
       img.dataset.failed = 1;
       img.src = img.dataset.fallback || document.body.dataset.fallback;
       const credit = document.getElementById(`credit-${img.parentElement?.dataset.venue}`);
-      if (credit) credit.hidden = true;
+      if (credit && !img.closest(".picked-photo")) credit.hidden = true;
+    } else if (img.closest(".picked-photo")) {
+      img.hidden = true;
     }
   };
+  // Image errors don't bubble. Capture them for new images too, including
+  // the cloned restaurant photo in the suggestion dialog.
+  document.addEventListener("error", (event) => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && !img.closest(".photo-stage")) fallback(img);
+  }, true);
   document.querySelectorAll("img:not(.photo-stage img)").forEach((img) => {
-    img.onerror = () => fallback(img);
     if (img.complete && !img.naturalWidth) fallback(img);
   });
   if (document.body.dataset.server) {
