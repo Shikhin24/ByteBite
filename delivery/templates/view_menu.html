@@ -13,9 +13,9 @@
 <div><span class="diet{% if item.nonVeg %} meat{% endif %}" role="img" aria-label="{{ item.nonVeg|yesno:'Non-vegetarian,Vegetarian' }}"></span>
 <h3>{{ item.name }}</h3><b>₹{{ item.price|floatformat:"-2" }}</b><p class="muted">{{ item.description }}</p></div>
 <div class="platter"><img src="{% photo item %}" loading="lazy" alt="">
-<div class="steps" data-qty="{{ item.qty }}" data-add="{% url 'add_to_cart' item.id %}" data-dec="{% url 'update_quantity' item.id 'dec' %}">
+<div class="steps" data-id="{{ item.id }}" data-qty="{{ item.qty }}" data-add="{% url 'add_to_cart' item.id %}" data-dec="{% url 'update_quantity' item.id 'dec' %}">
 <button aria-label="Remove one {{ item.name }}" class="plain dec">−</button><span>{{ item.qty }}</span><button class="plain inc" aria-label="Add {{ item.name }}"><span>Add</span> +</button></div>
 </div></article>{% endfor %}</div>
 <p class="empty" {% if items %}hidden{% endif %}>{% if items %}No dishes match these filters.{% else %}This kitchen is updating its menu. <a href="{% url 'index' %}">Browse restaurants</a>{% endif %}</p>
-<a class="btn floating" href="{% url 'view_cart' %}" {% if not cart_count %}hidden{% endif %}>View cart <span>{{ cart_count }}</span> {% include 'icon.html' with i='arrow' %}</a>
+<a class="btn floating" data-status="{% url 'cart_status' %}" href="{% url 'view_cart' %}" {% if not cart_count %}hidden{% endif %}>View cart <span>{{ cart_count }}</span> {% include 'icon.html' with i='arrow' %}</a>
 </div>{% endblock %}

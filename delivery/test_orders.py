@@ -104,6 +104,31 @@ class BasketTests(TestCase):
         self.assertEqual(response.context["total_quantity"], 20)
         self.assertLessEqual(len(queries), 5)
 
+    def test_combined_taps_for_guests_and_customers(self):
+        for signed_in in (False, True):
+            if signed_in:
+                self.login()
+            result = self.client.post(self.add, {"units": "4"}).json()
+            self.assertEqual(result["quantity"], 4)
+            self.assertEqual(result["total_price"], "99.60")
+            dec = reverse("update_quantity", args=[self.dish.pk, "dec"])
+            self.assertEqual(self.client.post(dec, {"units": 5}).status_code, 409)
+            for value in ("", "two", -1, 0, 96, 100):
+                self.assertEqual(
+                    self.client.post(self.add, {"units": value}).status_code, 400
+                )
+            self.assertEqual(self.client.post(dec, {"units": 3}).json()["total_qty"], 1)
+            self.assertEqual(self.client.post(dec).json()["cart_count"], 0)
+
+    def test_guest_add_reads_dishes_once_without_cart_transaction(self):
+        self.client.post(self.add)
+        other = Item.objects.create(restaurant=self.place, name="Coffee", price=35)
+        with CaptureQueriesContext(connection) as queries:
+            result = self.client.post(reverse("add_to_cart", args=[other.pk]))
+        self.assertEqual(result.json()["total_qty"], 2)
+        self.assertEqual(sum("delivery_item" in q["sql"] for q in queries), 1)
+        self.assertFalse(any("delivery_cart" in q["sql"] for q in queries))
+
     def test_navigation_counts_units_across_sign_in(self):
         self.client.post(self.add)
         self.client.post(self.add)

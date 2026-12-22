@@ -150,16 +150,40 @@ def view_cart(request):
     )
 
 
-@transaction.atomic
 def _change(request, item_id, action):
+    try:
+        units = int(request.POST.get("units", "1"))
+    except ValueError:
+        units = 0
+    if not 1 <= units <= 99:
+        return _error("Choose between 1 and 99 portions.")
     customer = current_customer(request)
-    cart = _locked_cart(customer.pk) if customer else None
-    rows = {r.item_id: r for r in _rows(request)}
+    if customer:
+        with transaction.atomic():
+            cart = _locked_cart(customer.pk)
+            rows = {r.item_id: r for r in cart.cart_items.select_related("item")}
+            return _edit_rows(request, rows, item_id, action, units, cart=cart)
+
+    # Guest carts need no database lock. Read the menu choice and cart in one trip.
+    quantities = _guest(request)
+    items = Item.objects.only("price", "restaurant_id").in_bulk({*quantities, item_id})
+    rows = {
+        k: CartItem(item=items[k], quantity=q)
+        for k, q in quantities.items()
+        if k in items
+    }
+    return _edit_rows(request, rows, item_id, action, units, item=items.get(item_id))
+
+
+def _edit_rows(request, rows, item_id, action, units, *, cart=None, item=None):
     row = rows.get(item_id)
     if not row:
         if action != "add":
             return _error("Your cart changed. Refresh to see the latest items.", 409)
-        item = Item.objects.filter(pk=item_id).first()
+        if cart:
+            item = (
+                Item.objects.only("price", "restaurant_id").filter(pk=item_id).first()
+            )
         if not item or item.price <= 0:
             return _error("This dish is no longer available.", 404)
         if any(r.item.restaurant_id != item.restaurant_id for r in rows.values()):
@@ -168,8 +192,12 @@ def _change(request, item_id, action):
             )
         row = rows[item_id] = CartItem(item=item, quantity=0)
     row.quantity = (
-        0 if action == "remove" else row.quantity + (-1 if action == "dec" else 1)
+        0
+        if action == "remove"
+        else row.quantity + (-units if action == "dec" else units)
     )
+    if row.quantity < 0:
+        return _error("Your cart changed. Refresh to see the latest items.", 409)
     if row.quantity > 99 and action in ("inc", "add"):
         return _error("Choose up to 99 portions of each dish.")
     if not row.quantity:

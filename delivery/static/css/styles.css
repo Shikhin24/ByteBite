@@ -335,6 +335,11 @@ button:disabled,
 .theme {
   min-height: 44px;
 }
+.usernav .theme,
+:root:not([data-theme="dark"]) .usernav .theme span:last-child,
+[data-theme="dark"] .usernav .theme span:first-child {
+  display: none;
+}
 .feature {
   position: relative;
   isolation: isolate;
@@ -776,8 +781,13 @@ button:disabled,
   .place {
     padding-left: 12px;
   }
-  .navtools .theme {
+  .navtools > .theme {
     display: none;
+  }
+  .usernav .theme {
+    display: block;
+    width: 100%;
+    text-align: left;
   }
   .places {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -91,33 +91,101 @@
     one(".empty").hidden = dishes.some((row) => !row.hidden);
   }
   one("#dish-search").oninput = one("#diet").onchange = filter;
-  document.querySelectorAll(".steps button").forEach(
-    (button) =>
-      (button.onclick = async () => {
-        const step = button.parentNode;
-        const controls = document.querySelectorAll(".steps button");
-        controls.forEach((b) => (b.disabled = true));
-        try {
-          const path = button.classList.contains("inc")
-            ? step.dataset.add
-            : step.dataset.dec;
-          const response = await fetch(path, {
-            method: "POST",
-            headers: { "X-CSRFToken": one("meta[name=csrf-token]").content },
-          });
-          const data = await response.json();
-          if (!response.ok)
-            return toast(data.error || "Could not update the cart.");
-          step.dataset.qty = step.querySelector("span").textContent =
-            data.quantity;
-          badge.textContent = one(".floating span").textContent =
-            data.cart_count;
-          one(".floating").hidden = !data.cart_count;
-        } catch {
-          toast("Could not reach the kitchen. Refresh and try again.");
-        } finally {
-          controls.forEach((b) => (b.disabled = false));
+  // Show taps immediately. Serialize writes so two responses never overwrite
+  // the same guest session, combining repeated taps while a request is in flight.
+  const steps = [...document.querySelectorAll(".steps")];
+  const floating = one(".floating");
+  const confirmed = new Map(steps.map(step => [step, Number(step.dataset.qty)]));
+  const pending = new Map();
+  let total = Number(badge.textContent);
+  let saving = false;
+  let destination;
+
+  function renderCart() {
+    let count = total;
+    for (const step of steps) {
+      const delta = pending.get(step) || 0;
+      count += delta;
+      const qty = confirmed.get(step) + delta;
+      if (Number(step.dataset.qty) !== qty) {
+        step.dataset.qty = step.querySelector("span").textContent = qty;
+      }
+    }
+    badge.textContent = floating.querySelector("span").textContent = count;
+    floating.hidden = !count;
+  }
+
+  async function saveChanges() {
+    if (saving) return;
+    saving = true;
+    floating.setAttribute("aria-busy", "true");
+    try {
+      while (pending.size) {
+        const [step, delta] = pending.entries().next().value;
+        const response = await fetch(delta > 0 ? step.dataset.add : step.dataset.dec, {
+          method: "POST",
+          headers: { "X-CSRFToken": one("meta[name=csrf-token]").content },
+          body: new URLSearchParams({ units: Math.abs(delta) }),
+          keepalive: true,
+        });
+        const data = await response.json();
+        if (!response.ok || !Number.isInteger(data.quantity)) {
+          throw new Error(data.error || "Could not update your cart.");
         }
-      }),
-  );
+        confirmed.set(step, data.quantity);
+        total = data.cart_count;
+        // Subtract only the taps this response acknowledges.
+        const remaining = (pending.get(step) || 0) - delta;
+        if (remaining) pending.set(step, remaining);
+        else pending.delete(step);
+        renderCart();
+      }
+    } catch (error) {
+      destination = null;
+      pending.clear();
+      renderCart();
+      toast(error.name === "Error" ? error.message : "Cart update interrupted. Check your cart.");
+      // A lost response may still have committed on the server.
+      try {
+        const response = await fetch(floating.dataset.status, { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        total = data.total_qty;
+        for (const step of steps)
+          confirmed.set(step, data.quantities[step.dataset.id] || 0);
+        renderCart();
+      } catch {
+        toast("Could not confirm your cart. Refresh before ordering.");
+      }
+    } finally {
+      saving = false;
+      floating.removeAttribute("aria-busy");
+      if (pending.size) saveChanges();
+      else if (destination) location.assign(destination);
+    }
+  }
+
+  for (const step of steps) {
+    step.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const delta = button.classList.contains("inc") ? 1 : -1;
+      const next = Number(step.dataset.qty) + delta;
+      if (next < 0) return;
+      if (next > 99) return toast("Choose up to 99 portions of each dish.");
+      const change = (pending.get(step) || 0) + delta;
+      if (change) pending.set(step, change);
+      else pending.delete(step);
+      renderCart();
+      saveChanges();
+    });
+  }
+  document.addEventListener("click", (event) => {
+    if (!saving || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || link.target || link.origin !== location.origin) return;
+    event.preventDefault();
+    destination = link.href;
+    toast("Saving your cart…");
+  });
 })();
