@@ -11,14 +11,14 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import (
+    require_http_methods,
     require_POST,
     require_safe,
-    require_http_methods,
 )
 
 from .accounts import manager_required
-from .photos import PhotoForm
 from .models import AdminActivity, Item, Order, Restaurant
+from .photos import PhotoForm
 
 web_url = URLValidator(schemes=["https", "http"])
 
@@ -93,9 +93,11 @@ def admin_home(request):
                 "restaurant_name", "total", "status"
             )[:5],
             "activities": AdminActivity.objects.order_by("-created_at", "-pk")[:8],
-            "empty_menus": Restaurant.objects.filter(items__isnull=True).order_by(
-                "name"
-            )[:5],
+            "empty_menus": (
+                Restaurant.objects.filter(items__isnull=True).order_by("name")[:5]
+                if counts["empty_count"]
+                else []
+            ),
         },
     )
 

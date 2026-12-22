@@ -5,6 +5,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import IntegrityError, transaction
+from django.db.models import Sum
+from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -16,7 +18,14 @@ from .models import User
 def current_customer(request):
     if not hasattr(request, "_customer"):
         pk = request.session.get("customer_id")
-        request._customer = User.objects.filter(pk=pk).first() if pk else None
+        request._customer = (
+            User.objects.filter(pk=pk)
+            .defer("password")
+            .annotate(basket_size=Sum("cart__cart_items__quantity", default=0))
+            .first()
+            if pk
+            else None
+        )
         if pk and not request._customer:
             request.session.flush()
     return request._customer
@@ -35,12 +44,12 @@ def manager_required(view):
 
 
 def navigation(request):
-    from .orders import cart_count
-    from django.utils.functional import SimpleLazyObject
-
+    customer = current_customer(request)
     return {
-        "account": current_customer(request),
-        "cart_count": SimpleLazyObject(lambda: cart_count(request)),
+        "account": customer,
+        "cart_count": customer.basket_size
+        if customer
+        else sum(request.session.get("guest_cart", {}).values()),
     }
 
 
@@ -132,10 +141,15 @@ def login_page(request, register=False):
                 form.add_error("email", "This email is already registered.")
                 user = None
         else:
-            user = User.objects.filter(email=email).first()
-            if not user:
-                matches = list(User.objects.filter(email__iexact=email)[:2])
-                user = matches[0] if len(matches) == 1 else None
+            # A legacy database can have addresses differing only by case.
+            # Accept a unique match, otherwise require the exact spelling.
+            matches = list(User.objects.filter(email__iexact=email)[:2])
+            if len(matches) == 1:
+                user = matches[0]
+            elif matches:
+                user = User.objects.filter(email=email).first()
+            else:
+                user = None
             if not user or not check_password(data["password"], user.password):
                 user = None
                 form.add_error(None, "Check your email and password and try again.")
@@ -156,11 +170,15 @@ def login_page(request, register=False):
 def start_session(request, user, after):
     from .orders import merge_guest
 
-    request.session.cycle_key()
+    # A fresh visitor has no session to rotate. Middleware creates the new
+    # session once, with the customer ID already in it.
+    if request.session.session_key:
+        request.session.cycle_key()
+    rotate_token(request)
     request.session.pop("is_admin", None)
     request.session.pop("username", None)
     request.session["customer_id"] = user.pk
-    if not merge_guest(request, user):
+    if request.session.get("guest_cart") and not merge_guest(request, user):
         messages.warning(
             request,
             "Your saved cart is from a different restaurant. We kept it unchanged.",

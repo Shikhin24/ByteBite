@@ -104,6 +104,18 @@ class BasketTests(TestCase):
         self.assertEqual(response.context["total_quantity"], 20)
         self.assertLessEqual(len(queries), 5)
 
+    def test_navigation_counts_units_across_sign_in(self):
+        self.client.post(self.add)
+        self.client.post(self.add)
+        self.assertEqual(self.client.get("/").context["cart_count"], 2)
+        self.client.post(
+            "/signup",
+            {"username": "Lee", "email": "lee@example.org", "password": "cart-test-93"},
+        )
+        self.assertEqual(self.client.get("/customer/").context["cart_count"], 2)
+        self.client.post("/logout/")
+        self.assertEqual(self.client.get("/").context["cart_count"], 0)
+
     @override_settings(
         RAZORPAY_KEY_ID="rzp_live_disabled", RAZORPAY_KEY_SECRET="placeholder"
     )
@@ -251,7 +263,8 @@ class BasketTests(TestCase):
 class ManagerAccessTests(TestCase):
     def test_only_exact_customer_email_granted(self):
         from io import StringIO
-        from django.core.management import call_command, CommandError
+
+        from django.core.management import CommandError, call_command
 
         user = User.objects.create(username="Dara", email="Dara@example.org")
         with self.assertRaises(CommandError):

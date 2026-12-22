@@ -19,6 +19,19 @@
       }),
   );
   const reveal = one("#reveal");
+  const signIn = one('.credentials input[autocomplete="current-password"]')?.form;
+  if (signIn) {
+    const submit = signIn.querySelector("button.btn");
+    const label = submit.textContent;
+    signIn.addEventListener("submit", () => {
+      submit.disabled = true;
+      submit.textContent = "Signing in…";
+    });
+    window.addEventListener("pageshow", () => {
+      submit.disabled = false;
+      submit.textContent = label;
+    });
+  }
   if (reveal)
     reveal.onclick = () => {
       const field = one("#id_password");

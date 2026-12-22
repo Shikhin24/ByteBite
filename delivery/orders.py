@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from requests.exceptions import RequestException
 
 from .accounts import current_customer
-from .models import Cart, CartItem, Item, Order, OrderLine, User
+from .models import Cart, CartItem, Item, Order, OrderLine
 
 ZERO = Decimal("0.00")
 GATEWAY_ERRORS = (
@@ -69,10 +69,6 @@ def cart_quantities(request):
             )
         )
     return _guest(request)
-
-
-def cart_count(request):
-    return sum(cart_quantities(request).values())
 
 
 def _summary(rows):
@@ -378,6 +374,5 @@ def history(request):
         {
             "customer": customer,
             "orders": orders,
-            "cart_count": cart_count(request),
         },
     )

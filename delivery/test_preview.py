@@ -1,6 +1,7 @@
-from django.test import Client, TestCase, override_settings
 from django.contrib.auth.hashers import make_password
-from .models import User, Restaurant
+from django.test import Client, TestCase, override_settings
+
+from .models import Restaurant, User
 from .templatetags.food import map_url, place_id
 
 
@@ -17,12 +18,40 @@ class PreviewTests(TestCase):
             email="c@example.org", username="Guest", password=make_password(None)
         )
 
+    def test_login_creates_one_fresh_session_and_rotates_existing_sessions(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        login = {"email": self.manager.email, "password": "local-test-91"}
+        with CaptureQueriesContext(connection) as queries:
+            result = self.client.post("/signin", login)
+        self.assertRedirects(result, "/admin_home/", fetch_redirect_response=False)
+        self.assertFalse(any(q["sql"].startswith("UPDATE") for q in queries))
+        old = self.client.session.session_key
+        self.client.post("/signin", login)
+        self.assertNotEqual(old, self.client.session.session_key)
+        stale = Client()
+        stale.cookies["sessionid"] = old
+        self.assertRedirects(stale.get("/admin_home/"), "/")
+
     def test_no_demo_roles_outside_preview(self):
         self.assertNotContains(self.client.get("/signin"), "Try the preview")
         self.assertEqual(
             self.client.post("/signin", {"demo": "admin"}).status_code, 200
         )
         self.assertNotIn("customer_id", self.client.session)
+
+    def test_legacy_login_requires_exact_case_only_for_ambiguous_addresses(self):
+        login = {"email": "M@EXAMPLE.ORG", "password": "local-test-91"}
+        self.assertRedirects(self.client.post("/signin", login), "/admin_home/")
+        self.client.post("/logout/")
+        User.objects.create(
+            username="Other", email="M@example.org", password=make_password(None)
+        )
+        self.assertEqual(self.client.post("/signin", login).status_code, 200)
+        self.assertNotIn("customer_id", self.client.session)
+        login["email"] = self.manager.email
+        self.assertRedirects(self.client.post("/signin", login), "/admin_home/")
 
     def test_demo_roles_and_logout(self):
         with self.settings(

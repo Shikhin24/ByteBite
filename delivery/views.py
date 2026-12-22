@@ -5,7 +5,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from .models import Restaurant
-from .orders import cart_count, cart_quantities
+from .orders import cart_quantities
 from .templatetags.food import category
 
 
@@ -26,9 +26,7 @@ def discover(request):
 @never_cache
 @require_safe
 def index(request):
-    return render(
-        request, "customer_home.html", {**catalog(), "cart_count": cart_count(request)}
-    )
+    return render(request, "customer_home.html", catalog())
 
 
 def catalog():
