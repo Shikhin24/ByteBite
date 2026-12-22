@@ -35,6 +35,12 @@
     if (profile && e.key === "Escape") profile.open = false;
   });
   const fallback = (img) => {
+    if (img.dataset.backup) {
+      const backup = img.dataset.backup;
+      delete img.dataset.backup;
+      img.src = backup;
+      return;
+    }
     if (!img.dataset.failed) {
       img.dataset.failed = 1;
       img.src = img.dataset.fallback || document.body.dataset.fallback;

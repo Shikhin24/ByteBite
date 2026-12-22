@@ -92,6 +92,19 @@ VENUES = {
 
 
 @register.simple_tag
+def venue_backup(venue, primary):
+    """Keep an owner's link first and retry a known cover before generic food."""
+    name = venue.name.lower()
+    local = {"sukh sagar": "indian", "sri udupi park": "rice", "slv corner": "paneer"}
+    if name in local:
+        return static(f"food/{local[name]}.webp")
+    alternate = VENUES.get(name, "")
+    if alternate == primary or "upload.wikimedia.org" in alternate:
+        return ""
+    return alternate
+
+
+@register.simple_tag
 def photo(obj):
     image = obj.picture or ""
     if re.fullmatch(r"/photos/[a-f0-9-]{36}\.webp", image):
